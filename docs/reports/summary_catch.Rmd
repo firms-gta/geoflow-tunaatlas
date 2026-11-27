@@ -261,20 +261,10 @@ To work on part of the data only, filter it on any dimension first, e.g.
 
 ```{r aggregate}
 
-pkgload::load_all(here::here(), export_all = TRUE, helpers = FALSE, quiet = TRUE)   # gta package (transform_cwp_code_from_1deg_to_5deg)
-
-# Convert each distinct 1-degree code once, then join: much faster than
-# converting row by row on the whole dataset
-one_degree_codes <- unique(catch_data$geographic_identifier[substr(catch_data$geographic_identifier, 1, 1) == "5"])
-code_1_to_5 <- data.frame(
-  geographic_identifier = one_degree_codes,
-  geographic_identifier_5deg = vapply(one_degree_codes, function(x) as.character(transform_cwp_code_from_1deg_to_5deg(x)), character(1))
-)
-
+# CWP.dataset::cwp_grid_to_5deg() replaces each 1 degree square by its 5
+# degree square and leaves the other codes unchanged
 catch_data_5deg <- catch_data %>%
-  dplyr::left_join(code_1_to_5, by = "geographic_identifier") %>%
-  dplyr::mutate(geographic_identifier = dplyr::coalesce(geographic_identifier_5deg, geographic_identifier)) %>%
-  dplyr::select(-geographic_identifier_5deg)
+  dplyr::mutate(geographic_identifier = CWP.dataset::cwp_grid_to_5deg(geographic_identifier))
 
 table(substr(catch_data_5deg$geographic_identifier, 1, 1))
 

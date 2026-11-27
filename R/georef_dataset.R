@@ -178,8 +178,8 @@ gta_georef_dataset <- function(files, opts, con = NULL, entity = NULL, data_dir 
     
     one_degree <- georef_dataset %>% dplyr::filter(substr(geographic_identifier, 1, 1) == "5")
     five_degree <- georef_dataset %>% dplyr::filter(substr(geographic_identifier, 1, 1) == "6")
-    one_degree_aggregated <- one_degree %>% rowwise() %>% 
-      dplyr::mutate(geographic_identifier = transform_cwp_code_from_1deg_to_5deg(geographic_identifier))
+    one_degree_aggregated <- one_degree %>%
+      dplyr::mutate(geographic_identifier = CWP.dataset::cwp_grid_to_5deg(geographic_identifier))
     
     # df_input_not_aggregated <- georef_dataset %>% dplyr::filter(is.null(geographic_identifier))
     # fwrite(df_input_not_aggregated, file.path(data_dir, "df_input_not_aggregated.csv"))

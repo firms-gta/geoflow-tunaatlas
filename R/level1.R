@@ -268,12 +268,10 @@ gta_level1 <- function(georef_dataset,
       dplyr::filter(substr(geographic_identifier, 1, 1) == "6")
 
     one_degree_aggregated <- one_degree %>%
-      dplyr::rowwise() %>%
       dplyr::mutate(
         geographic_identifier =
-          transform_cwp_code_from_1deg_to_5deg(geographic_identifier)
-      ) %>%
-      dplyr::ungroup()
+          CWP.dataset::cwp_grid_to_5deg(geographic_identifier)
+      )
 
     georef_dataset <- dplyr::bind_rows(one_degree_aggregated, five_degree)
 
@@ -282,7 +280,7 @@ gta_level1 <- function(georef_dataset,
         "Aggregation_5deg",
         georef_dataset,
         "Data with spatial resolution below 5 degrees are aggregated to 5-degree CWP grid cells.",
-        "transform_cwp_code_from_1deg_to_5deg",
+        "CWP.dataset::cwp_grid_to_5deg",
         list(),
         entity
       )

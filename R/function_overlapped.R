@@ -94,22 +94,18 @@ function_overlapped <- function(dataset,
     # Separate 1° and 5° cells for drop
     one_deg <- rfmo_drop %>% dplyr::filter(grepl("^5", geographic_identifier))
     five_deg <- rfmo_drop %>% dplyr::filter(grepl("^6", geographic_identifier))
-    
-    if(nrow(one_deg) != 0){
-    one_deg <- one_deg %>% dplyr::rowwise() %>%
-      dplyr::mutate(geographic_identifier = transform_cwp_code_from_1deg_to_5deg(geographic_identifier))
-    }
+
+    one_deg <- one_deg %>%
+      dplyr::mutate(geographic_identifier = CWP.dataset::cwp_grid_to_5deg(geographic_identifier))
     rfmo_drop <- dplyr::bind_rows(one_deg, five_deg)
     # Convert keep dataset identifiers for comparison
     
     # Separate 1° and 5° cells for drop
     one_deg <- rfmo_keep %>% dplyr::filter(grepl("^5", geographic_identifier))
     five_deg <- rfmo_keep %>% dplyr::filter(grepl("^6", geographic_identifier))
-    
-    if(nrow(one_deg) != 0){
-      one_deg <- one_deg %>% dplyr::rowwise() %>%
-        dplyr::mutate(geographic_identifier = transform_cwp_code_from_1deg_to_5deg(geographic_identifier))
-    }
+
+    one_deg <- one_deg %>%
+      dplyr::mutate(geographic_identifier = CWP.dataset::cwp_grid_to_5deg(geographic_identifier))
     rfmo_keep <- dplyr::bind_rows(one_deg, five_deg)
   }
   
