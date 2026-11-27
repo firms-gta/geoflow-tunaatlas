@@ -52,8 +52,6 @@ A list: \code{georef_dataset} (data frame) and \code{stepnumber}.
 \description{
 Level 2 part of create_georef_dataset(), moved as is: from
 the level 1 georeferenced catch, loads the nominal catch (file in data/, or
-Zenodo), converts and maps it, raises the georeferenced catch to the
-nominal catch (successive passes on fewer and fewer dimensions), then
-disaggregates or removes the data at a resolution coarser than 5 or 1
-degree, according to the options.
+Zenodo), converts and maps it and raises the georeferenced catch to the
+nominal catch (successive passes on fewer and fewer dimensions).
 }

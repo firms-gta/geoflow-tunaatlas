@@ -2,10 +2,8 @@
 #'
 #' Level 2 part of create_georef_dataset(), moved as is: from
 #' the level 1 georeferenced catch, loads the nominal catch (file in data/, or
-#' Zenodo), converts and maps it, raises the georeferenced catch to the
-#' nominal catch (successive passes on fewer and fewer dimensions), then
-#' disaggregates or removes the data at a resolution coarser than 5 or 1
-#' degree, according to the options.
+#' Zenodo), converts and maps it and raises the georeferenced catch to the
+#' nominal catch (successive passes on fewer and fewer dimensions).
 #'
 #' @param georef_dataset The georeferenced catch (data frame).
 #' @param opts List of the options, with their defaults already set (see the
@@ -29,7 +27,6 @@ gta_georef_level2 <- function(georef_dataset, opts, con = NULL, files = characte
                               geographic_identifier_to_nominal = NULL, DATASET_LEVEL = 2,
                               entity = NULL, recap_each_step = TRUE, stepnumber = 1,
                               data_dir = "data") {
-  url_scripts_create_own_tuna_atlas <- here::here("R/tunaatlas_scripts/generation")
   stepLogger <- function(level, step, msg) {
     message(sprintf("LEVEL %s => STEP %s: %s", level, step, msg))
   }
@@ -955,72 +952,6 @@ gta_georef_level2 <- function(georef_dataset, opts, con = NULL, files = characte
       }
   }
   
-  if (opts$disaggregate_on_5deg_data_with_resolution_superior_to_5deg %in% c("disaggregate", "remove")) {
-    message(
-      "BEGIN function_disaggregate_on_resdeg_data_with_resolution_superior_to_resdeg() function"
-    )
-    
-    georef_dataset <-
-      function_disaggregate_on_resdeg_data_with_resolution_superior_to_resdeg(
-        entity,
-        config,
-        opts,
-        georef_dataset =
-          georef_dataset,
-        resolution =
-          5,
-        action_to_do =
-          opts$disaggregate_on_5deg_data_with_resolution_superior_to_5deg
-      )
-    message(
-      "END function_disaggregate_on_resdeg_data_with_resolution_superior_to_resdeg() function"
-    )
-    
-    georef_dataset <- georef_dataset$dataset
-    CWP.dataset::function_recap_each_step(
-      "Disaggregate5deg",
-      georef_dataset,
-      paste0("The data is disaggregated data on resolution higher than 5o in 5o resolution."),
-      "function_disaggregate_on_resdeg_data_with_resolution_superior_to_resdeg",
-      list(
-        opts$disaggregate_on_5deg_data_with_resolution_superior_to_5deg
-      ), entity
-    )
-  }
-  
-  if (opts$disaggregate_on_1deg_data_with_resolution_superior_to_1deg %in% c("disaggregate", "remove")) {
-    message(
-      "STEP 5/5: BEGIN function_disaggregate_on_resdeg_data_with_resolution_superior_to_resdeg() function"
-    )
-    georef_dataset <-
-      function_disaggregate_on_resdeg_data_with_resolution_superior_to_resdeg(
-        entity,
-        config,
-        opts,
-        georef_dataset =
-          georef_dataset,
-        resolution =
-          1,
-        action_to_do =
-          opts$disaggregate_on_1deg_data_with_resolution_superior_to_1deg
-      )
-    message(
-      "STEP 5/5: END function_disaggregate_on_resdeg_data_with_resolution_superior_to_resdeg() function"
-    )
-    
-    georef_dataset <- georef_dataset$dataset
-    
-    CWP.dataset::function_recap_each_step(
-      "Disaggregate1deg",
-      georef_dataset,
-      "This step disaggregate data on resolution higher than 1o in 1o resolution",
-      "function_disaggregate_on_resdeg_data_with_resolution_superior_to_resdeg",
-      list(
-        opts$disaggregate_on_1deg_data_with_resolution_superior_to_1deg
-      ), entity
-    )
-    
-  }
   gc()
 
   list(georef_dataset = georef_dataset, stepnumber = stepnumber)

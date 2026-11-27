@@ -23,11 +23,11 @@ utils::globalVariables(c(
   "gear_type_nominal", "gear_type_solved", "geographic_identifier",
   "geographic_identifier_nom", "geographic_identifier_nom_georef",
   "geographic_identifier_nom_nominal", "geographic_identifier_nom_solved",
-  "geographic_identifier_project", "georef_has_any_data",
+  "georef_has_any_data",
   "georef_has_fallback", "georef_val", "georef_value", "GeoStrataCode",
   "grid_code", "gridtype", "group_gears", "group_species_iattc_sharks_georef",
   "has_multiple_candidates", "Hooks", "increase",
-  "input_geographic_identifier", "is_duplicate_strata", "LatC5", "LonC5",
+  "is_duplicate_strata", "LatC5", "LonC5",
   "mapping_applied", "matching_pass", "max_date", "max_weight", "measurement",
   "measurement_processing_level", "measurement_type", "measurement_unit",
   "measurement_value", "measurement_value.x", "measurement_value.y",
@@ -47,13 +47,6 @@ utils::globalVariables(c(
   "time_end", "time_start", "total", "total_nom", "trg_code", "unit",
   "unit_class", "unit_target", "unknown_to_add", "val", "value",
   "value_raised", "variable", "Year", "YEAR", "year_georef", "YY", "zone0"
-))
-
-# Known broken, not run with the options of the workflow (disaggregation
-# options set to "none"): spatial_curation_downgrade_resolution() uses these
-# objects without defining them. To fix before enabling the disaggregation.
-utils::globalVariables(c(
-  "dataset_final_disaggregated_on_resolution_to_disaggregate", "description", "lineage"
 ))
 
 # Run summaries and their comparison (R/run_summary.R)
