@@ -18,7 +18,6 @@
 ^data$
 ^docker$
 ^docs$
-^pipelines$
 ^runtime$
 ^workflow$
 ^R/tunaatlas_scripts$
