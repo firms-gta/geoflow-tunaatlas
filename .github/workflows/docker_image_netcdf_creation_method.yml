@@ -84,7 +84,7 @@ jobs:
 
           # Paths that should trigger a build
           # The netcdf image is a target of the single Dockerfile
-          WATCH_1="(workflow/netcdf/|R/netcdf/|Dockerfile$)"
+          WATCH_1="(workflow/netcdf/|Dockerfile$)"
           WATCH_2=".github/workflows/docker_image_netcdf_creation_method.yml"
 
           if [[ "${{ github.event_name }}" == "push" ]]; then
@@ -214,7 +214,7 @@ jobs:
     if: needs.changes.outputs.relevant != 'true'
     steps:
       - run: |
-          echo "No changes in workflow/netcdf/, R/netcdf/ or workflow file."
+          echo "No changes in workflow/netcdf/ or workflow file."
           echo "Diff was:"
           echo "${{ needs.changes.outputs.diff }}"
           

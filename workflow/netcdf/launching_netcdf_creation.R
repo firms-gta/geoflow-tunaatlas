@@ -61,7 +61,7 @@ EXIT CODES:
   )
 }
 
-source(here::here("R/netcdf/mapping_cwp_to_raster.R"))
+source(here::here("workflow/netcdf/mapping_cwp_to_raster.R"))
 
 cwp_grid_file <- here::here("data/cl_areal_grid.csv")
 zip_url  <- "https://github.com/fdiwg/fdi-codelists/raw/main/global/cwp/cl_areal_grid.zip"

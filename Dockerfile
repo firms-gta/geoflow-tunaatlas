@@ -231,7 +231,7 @@ RUN mkdir -p data outputs \
       -o data/global_catch_tunaatlasird_level2_1950_2023.qs \
  && unzip -o data/fdi-codelists/global/cwp/cl_areal_grid.zip -d data/
 
-RUN Rscript R/netcdf/mapping_cwp_to_raster.R \
+RUN Rscript workflow/netcdf/mapping_cwp_to_raster.R \
  && chmod +x workflow/netcdf/run.sh
 
 ENTRYPOINT ["/home/rstudio/geoflow-tunaatlas/workflow/netcdf/run.sh"]

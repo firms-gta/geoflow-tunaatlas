@@ -353,14 +353,12 @@ R/                                              # business logic only
 │   ├── pre-harmonization/                      # one script per tRFMO dataset
 │   ├── generation/                             # level 0 / 1 / 2 and nominal creation
 │   └── tunaatlas_registers.R                   # geoflow dictionary registers
-├── sardara_functions/                          # shared harmonisation helpers
-└── netcdf/                                     # CWP grid -> raster mapping
 
 workflow/                                       # R code that launches, no business logic
 ├── launchers/                                  # CLI, RStudio and {targets} launchers
 ├── actions/                                    # geoflow custom actions
-├── postgis/                                    # database model creation (R)
-├── netcdf/                                     # NetCDF creation launchers
+├── postgis/                                    # database model creation and dataset loading (R)
+├── netcdf/                                     # NetCDF creation (CWP grid -> raster mapping and launchers)
 └── setup/fetch_fdi.sh                          # FDI code lists and mappings at the commits of config/fdi_versions.conf (image build and local copy)
 
 config/                                         # declarative configuration only

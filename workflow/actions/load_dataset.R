@@ -1,9 +1,9 @@
 load_dataset <- function(action,entity, config){
-  source(here::here( "./R/sardara_functions/FUNMergeDimensions_CodeListLike.R"))
-  source(here::here( "./R/sardara_functions/FUNUploadDatasetToTableInDB.R"))
-  source(here::here( "./R/sardara_functions/FUNMergeDimensions_NonCodeListLike.R"))
-  source(here::here( "./R/sardara_functions/FUNUploadDatasetToTableInDB.R"))
-  source(here::here( "./R/sardara_functions/FUNuploadNewRecordsToDB.R"))
+  source(here::here( "./workflow/postgis/FUNMergeDimensions_CodeListLike.R"))
+  source(here::here( "./workflow/postgis/FUNUploadDatasetToTableInDB.R"))
+  source(here::here( "./workflow/postgis/FUNMergeDimensions_NonCodeListLike.R"))
+  source(here::here( "./workflow/postgis/FUNUploadDatasetToTableInDB.R"))
+  source(here::here( "./workflow/postgis/FUNuploadNewRecordsToDB.R"))
   source(here::here("workflow/actions/check_loaded_dataset.R"))
   
   opts <- action$options
@@ -191,7 +191,7 @@ load_dataset <- function(action,entity, config){
     # db_dimensions_parameters<-read.csv(system.file("extdata", "db_dimensions_parameters.csv",package="rtunaatlas"),stringsAsFactors = F,strip.white=TRUE)
     
     variable_name<-gsub("fact_tables.","",InputMetadataset$database_table_name)
-    source(here::here( "./R/sardara_functions/list_variable_available_dimensions.R"))
+    source(here::here( "./workflow/postgis/list_variable_available_dimensions.R"))
     dimensions<-list_variable_available_dimensions(con,variable_name)
     
     df_codelists_input<-df_codelists[which(df_codelists$dimension %in% dimensions),]

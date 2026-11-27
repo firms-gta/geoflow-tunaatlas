@@ -21,9 +21,6 @@
 ^pipelines$
 ^runtime$
 ^workflow$
-^R/core$
-^R/netcdf$
-^R/sardara_functions$
 ^R/tunaatlas_scripts$
 ^tests/(?!testthat)
 ^gta$

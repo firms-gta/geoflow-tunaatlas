@@ -21,7 +21,7 @@
 #' ALL           S         1970-01-01 1970-02-01 6100135             LOG          BET     ...
 #' }
 #'
-#' @seealso \code{WCPFC_CE_catches_pivotDSD_to_harmonizedDSD} (R/sardara_functions).
+#' @seealso \code{WCPFC_CE_catches_pivotDSD_to_harmonizedDSD} (R/WCPFC_CE_catches_pivotDSD_to_harmonizedDSD.R).
 #' @author Paul Taconet, IRD \email{paul.taconet@ird.fr}
 #' @author Bastien Grasset, IRD \email{bastien.grasset@ird.fr}
 #' @export
