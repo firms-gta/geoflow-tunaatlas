@@ -281,14 +281,24 @@ table(substr(catch_data_5deg$geographic_identifier, 1, 1))
 ```
 
 
-# How to disaggregate ? (need connection to DB for now, this operation is in most case very time and bandwidth consuming)
+# How to disaggregate data from 5 deg to 1 deg ?
 
+Each 5 degree square covers 25 1 degree squares, listed by
+`CWP.dataset::cwp_grid_to_1deg()` (no database needed). Sharing the values
+equally between them gives 1 degree data, with a precision that the data do
+not have.
 
 ```{r disaggregate, eval=FALSE, include=TRUE}
-
-source("https://raw.githubusercontent.com/eblondel/geoflow-tunaatlas/master/R/tunaatlas_scripts/generation/spatial_curation_downgrade_resolution.R")
-
-georef_dataset<-spatial_curation_downgrade_resolution(con,catch_data,resolution = 1 , remove = FALSE)
-
+five_degree <- catch_data %>% dplyr::filter(substr(geographic_identifier, 1, 1) == "6")
+squares <- CWP.dataset::cwp_grid_to_1deg(unique(five_degree$geographic_identifier))
+# To share only between the squares at sea, keep in `squares` the 1 degree
+# squares at sea of the CWP grid of FAO (column ON_LAND_P) before counting
+squares <- squares %>% dplyr::add_count(code_5deg, name = "n_squares")
+catch_data_1deg <- five_degree %>%
+  dplyr::inner_join(squares, by = c(geographic_identifier = "code_5deg"),
+                    relationship = "many-to-many") %>%
+  dplyr::mutate(geographic_identifier = code_1deg,
+                measurement_value = measurement_value / n_squares) %>%
+  dplyr::select(-code_1deg, -n_squares)
 ```
 
