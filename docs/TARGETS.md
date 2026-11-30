@@ -24,6 +24,9 @@ A step re-runs when one of these changed:
 * for the raw steps, the raw input files under `data/GTA_2026/` named in their
   entity CSV;
 * the launcher code (`GTA_2026_creation.R`, `workflow_helpers.R`, ...);
+* the `gta` package: any `R/*.R` file, `DESCRIPTION` or `NAMESPACE` (loaded
+  whole by `pkgload::load_all()`, so a change re-runs every step), and
+  `renv.lock` (versions of the R packages);
 * an upstream step (see the graph below).
 
 The list of files is rebuilt at every run, so a script newly sourced by a
@@ -135,6 +138,8 @@ tell {targets} anything: invalidate the matching step with
 
 * Scripts reached only through a path computed at run time (never written as a
   file name anywhere) are not tracked: invalidate the step by hand.
+* The Docker image (system libraries, R itself) is not tracked: after changing
+  it, start again from scratch (§4).
 * Raw files downloaded from a DOI (`GTA_DATA_SOURCE=doi`) are not on disk when
   the files are listed, so they are not tracked.
 * `summaries`, `reports` and `qa_rmd` are not part of the pipeline: use the

@@ -5,7 +5,8 @@
 # Each workflow step is one target. A step is re-run only when one of these
 # changed: its geoflow configuration and every file it depends on (entity
 # CSVs, action and generation scripts, R files they source, code-list files,
-# see targets_deps.R), the launcher code, or an upstream step.
+# see targets_deps.R), the launcher code, the gta package (R/*.R,
+# DESCRIPTION, NAMESPACE) or renv.lock, or an upstream step.
 #
 # Dependencies between steps (an arrow = "re-runs if the other one re-ran"):
 #
@@ -44,6 +45,8 @@
 #   * Scripts reached through computed paths that are not written as a file
 #     name anywhere are not tracked. Invalidate by hand if needed, e.g.
 #     targets::tar_invalidate(level0, store = "/cache/_targets").
+#   * The Docker image (system libraries, R itself) is not tracked: after
+#     changing it, start again from scratch (GTA_TARGETS_RESET=true).
 #   * Raw files downloaded from a DOI (GTA_DATA_SOURCE=doi) are not on disk
 #     when the files are listed, so they are not tracked.
 #   * summaries / reports / qa_rmd steps are not covered: use the classic
