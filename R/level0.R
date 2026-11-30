@@ -309,7 +309,7 @@ gta_georef_level0 <- function(files, opts, con = NULL, entity = NULL, recap_each
     stepnumber <<- stepnumber + 1
     
     # Determine which strata options to use, default or provided
-    if (!exists(paste0("opts$", strata_key))) {
+    if (is.null(opts[[strata_key]])) {
       options_strata <- default_strata
     } else {
       options_strata <- unlist(strsplit(opts[[strata_key]], split = ","))

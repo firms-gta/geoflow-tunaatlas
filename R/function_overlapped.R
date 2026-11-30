@@ -13,8 +13,10 @@
 #'   Default: c("geographic_identifier", "species", "year", "fishing_fleet").
 #' @param opts List of options; must include `fact = "catch"` or `"effort"`
 #'   to select the relevant columns.
-#' @param removing_unk Logical; if TRUE (default), removes records with ambiguous
-#'   strata values ("UNK", "NEI", "99.9", "MZZ") when present in both RFMOs.
+#' @param removing_unk Logical; if TRUE (default), removes the records with an
+#'   unknown value (species "MZZ", gear "99.9", fleet "NEI") when the other
+#'   RFMO has data with a known value on the same other strata, before the
+#'   priority between the RFMOs is applied.
 #' @param use_five_degree Logical; if TRUE (default), aggregates 1° cells into
 #'   5° cells for overlap comparison, then restores 1° resolution in the output,
 #'   keeping original 1° codes in a new column `orig_geographic_identifier`.
@@ -109,37 +111,28 @@ function_overlapped <- function(dataset,
     rfmo_keep <- dplyr::bind_rows(one_deg, five_deg)
   }
   
+  # Unknown values: a record with an unknown value on a dimension (species
+  # MZZ, gear 99.9, fleet NEI) is removed when the other tRFMO has data with a
+  # known value on the same other strata (same 5 degree square and year, for
+  # an unknown species), as it may be the same catch. Done before the priority
+  # below, so that the known data of the other tRFMO is then kept, whichever
+  # tRFMO has priority.
+  if (removing_unk) {
+    unknown <- c(species = "MZZ", gear_type = "99.9", fishing_fleet = "NEI")
+    unknown <- unknown[names(unknown) %in% names(dataset)]
+    for (d in names(unknown)) {
+      key <- setdiff(strata, d)
+      if (length(key) == 0) next
+      keep_before <- rfmo_keep
+      rfmo_keep <- remove_unknown_known_elsewhere(rfmo_keep, rfmo_drop, d, unknown[[d]], key)
+      rfmo_drop <- remove_unknown_known_elsewhere(rfmo_drop, keep_before, d, unknown[[d]], key)
+    }
+  }
+
   # Anti-join to find non-overlapping records
   rfmo_not_equiv <- dplyr::anti_join(rfmo_drop, rfmo_keep, by = strata)
   overlapping_kept <- dplyr::bind_rows(rfmo_not_equiv, rfmo_keep)
-  
-  # Remove ambiguous codes if requested
-  if (removing_unk) {
-    
-    cols_present <- names(overlapping_kept)
-    
-    cond <- rep(FALSE, nrow(overlapping_kept))
-    
-    if ("species" %in% cols_present) {
-      cond <- cond | overlapping_kept$species == "MZZ"
-    }
-    
-    if ("gear_type" %in% cols_present) {
-      cond <- cond | overlapping_kept$gear_type == "99.9"
-    }
-    
-    if ("fishing_fleet" %in% cols_present) {
-      cond <- cond | overlapping_kept$fishing_fleet == "NEI"
-    }
-    
-    overlapping_kept <- overlapping_kept %>%
-      dplyr::group_by(across(c(strata, "source_authority"))) %>%
-      dplyr::mutate(overlap = n_distinct(source_authority)) %>%
-      dplyr::ungroup() %>%
-      dplyr::filter(!(overlap == 2 & cond)) %>%
-      dplyr::select(-overlap)
-  }
-  
+
   # Restore original 1° codes if aggregated
   if (use_five_degree) {
     overlapping_kept <- overlapping_kept %>%
@@ -153,4 +146,19 @@ function_overlapped <- function(dataset,
     dplyr::ungroup()
   
   return(result)
+}
+
+#' Records of `x` with the unknown `value` on dimension `d` whose other strata
+#' (`key`) have data with a known value of `d` in `other` are removed
+#' @noRd
+remove_unknown_known_elsewhere <- function(x, other, d, value, key) {
+  if (!d %in% names(x) || !d %in% names(other)) return(x)
+  is_unknown <- x[[d]] %in% value
+  if (!any(is_unknown)) return(x)
+  known_other <- dplyr::distinct(other[!other[[d]] %in% value, key, drop = FALSE])
+  matched <- dplyr::semi_join(
+    dplyr::mutate(x[is_unknown, , drop = FALSE], .row_unknown = which(is_unknown)),
+    known_other, by = key
+  )$.row_unknown
+  x[!seq_len(nrow(x)) %in% matched, , drop = FALSE]
 }
