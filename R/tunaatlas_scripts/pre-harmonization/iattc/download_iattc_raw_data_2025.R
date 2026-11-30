@@ -1,10 +1,10 @@
-# Définition du dossier de téléchargement
+# Download folder
 download_folder <- here::here("~/firms-gta/geoflow-tunaatlas/data/GTA_2026")
 if (!dir.exists(download_folder)) {
   dir.create(download_folder, recursive = TRUE)
 }
 
-# Liste des URLs
+# URLs
 urls <- c(
   "https://www.iattc.org/getmedia/28abf87e-37af-40ab-8158-cb1b51b0e567/CatchByFlagGear.zip",
   "https://www.iattc.org/getmedia/215185c7-9892-4843-8cf0-130eafc028ab/PublicPSTuna.zip",
@@ -19,11 +19,11 @@ urls <- c(
 for (url in urls) {
   filename <- file.path(download_folder, basename(url))
   
-  # Télécharger le fichier ZIP
+  # Download the ZIP file
   download.file(url, destfile = filename, mode = "wb")
-  message("Téléchargé : ", filename)
+  message("Downloaded: ", filename)
   
-  # Extraire le fichier ZIP
+  # Extract the ZIP file
   unzip(filename, exdir = download_folder)
   message("Extrait : ", filename)
 }

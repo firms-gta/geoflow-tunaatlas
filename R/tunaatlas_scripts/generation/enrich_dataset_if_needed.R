@@ -275,14 +275,14 @@ enrich_dataset_if_needed <- function(data, connectionDB = NULL, save_prefix = NU
   
   if (!"measurement_unit_label" %in% names(enriched_data)) {
     
-    # Séparer les labels spécifiques et globaux
+    # Specific and global labels apart
     measurement_unit_label_global <- measurement_unit_label %>% 
       dplyr::filter(source_authority == "ALL")
     
     measurement_unit_label_specific <- measurement_unit_label %>% 
       dplyr::filter(source_authority != "ALL")
     
-    # 1. Jointure avec les labels spécifiques (effort avec source_authority)
+    # 1. Join with the specific labels (effort, with source_authority)
     enriched_data <- enriched_data %>%
       dplyr::left_join(
         measurement_unit_label_specific %>%
@@ -290,7 +290,7 @@ enrich_dataset_if_needed <- function(data, connectionDB = NULL, save_prefix = NU
         by = c("measurement_unit" = "code", "source_authority")
       )
     
-    # 2. Jointure avec les labels globaux (catch)
+    # 2. Join with the global labels (catch)
     enriched_data <- enriched_data %>%
       dplyr::left_join(
         measurement_unit_label_global %>%
@@ -298,7 +298,7 @@ enrich_dataset_if_needed <- function(data, connectionDB = NULL, save_prefix = NU
         by = c("measurement_unit" = "code")
       )
     
-    # 3. Fusion des deux labels dans une seule colonne
+    # 3. Both labels merged into one column
     enriched_data <- enriched_data %>%
       dplyr::mutate(
         measurement_unit_label = dplyr::coalesce(measurement_unit_label_specific, measurement_unit_label_global)
@@ -341,7 +341,7 @@ enrich_dataset_if_needed <- function(data, connectionDB = NULL, save_prefix = NU
     new_order <- character()
     
     for (col in original_cols) {
-      # On saute les colonnes *_label ici, elles seront ajoutées à côté de leur base
+      # The *_label columns are skipped here, they are added next to their code column
       if (grepl("_label$", col)) next
       new_order <- c(new_order, col)
       label_col <- paste0(col, "_label")
@@ -350,14 +350,14 @@ enrich_dataset_if_needed <- function(data, connectionDB = NULL, save_prefix = NU
       }
     }
     
-    # Ajouter les colonnes *_label orphelines non associées (s'il y en a)
+    # Add the *_label columns without a code column (if any)
     orphan_labels <- setdiff(
       grep("_label$", original_cols, value = TRUE),
       new_order
     )
     new_order <- c(new_order, orphan_labels)
     
-    # Réorganiser le data.frame
+    # Reorder the data.frame
     df[, new_order, drop = FALSE]
   }
   

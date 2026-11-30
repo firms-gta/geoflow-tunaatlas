@@ -10,11 +10,11 @@ double_unit_data_handling = function(con, entity, config,fact,unit_conversion_cs
   } else if (fact=="effort"){
     log_info("Dealing with effort => harmonization of units")
     ## For efforts: 
-    # Les strates sont potentiellement exprimées avec plusieurs unités par strates. 
-    # Si les states sont exprimées dans au moins une des unités standard, on isole l'unité standard et on supprime les autres unités.
-    # Si les strantes ne sont exprimées dans aucune des unités standard:
-    # - s'il existe un facteur de conversion pour au moins une des unités, on conserve cette unité et on supprime les autres.
-    # - sinon on conserve toutes les unités disponibles 
+    # A stratum may be expressed in several units.
+    # If it is expressed in at least one of the standard units, the standard unit is kept and the other units are removed.
+    # If it is expressed in none of the standard units:
+    # - if a conversion factor exists for at least one of the units, that unit is kept and the others are removed;
+    # - otherwise all the available units are kept.
     
     column_names_df_input<-colnames(georef_dataset)
     vector_standard_effortunits<-c("HOOKS","FDAYS")
@@ -44,9 +44,9 @@ double_unit_data_handling = function(con, entity, config,fact,unit_conversion_cs
     georef_dataset$conversion_factor_available_in_strata[which(is.na(georef_dataset$conversion_factor_available_in_strata))]=FALSE
     
     # Remove the unrelevant lines
-    # 1) lignes dont les strates équivalentes existent dans une des unités standard et dont la ligne n'est pas exprimée dans une unité standard
+    # 1) rows whose equivalent strata exist in one of the standard units, and which are not expressed in a standard unit
     index_to_remove_1<-which(!(georef_dataset$measurement_unit %in% vector_standard_effortunits) & georef_dataset$standard_unit_available_in_strata==TRUE)
-    # 2) ignes dont les strates équivalentes existent dans aucune des unités standard mais pour lesquelles il existe un facteur de conversion, et dont la ligne n'est pas exprimée dans l'unité correspondant au facteur de conversion
+    # 2) rows whose equivalent strata exist in none of the standard units but have a conversion factor, and which are not expressed in the unit of that conversion factor
     index_to_remove_2<-which(!(georef_dataset$measurement_unit %in% vector_standard_effortunits) & georef_dataset$standard_unit_available_in_strata==FALSE & georef_dataset$conversion_factor_available_in_strata==TRUE & georef_dataset$conversion_factor_available_in_line==FALSE)
     
     index_rows_to_remove<-c(index_to_remove_1,index_to_remove_2)

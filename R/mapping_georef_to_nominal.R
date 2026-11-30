@@ -12,23 +12,23 @@ check_unique_strata_georef_nominal <- function(rawdata, nominal_catch) {
     
   )
   
-  # ajouter year dans rawdata si absent
+  # add year to rawdata if missing
   if (!"year" %in% names(rawdata)) {
     rawdata$year <- as.integer(substr(rawdata$time_start, 1, 4))
   }
   
-  # garder seulement les colonnes utiles + enlever doublons
+  # keep only the useful columns, remove the duplicates
   georef_strata <- rawdata[, dims] |> unique()
   nominal_strata <- nominal_catch[, dims] |> unique()
   
-  # combinaisons seulement dans georef
+  # combinations only in the georef
   only_georef <- dplyr::anti_join(
     georef_strata,
     nominal_strata,
     by = dims
   )
   
-  # combinaisons seulement dans nominal
+  # combinations only in the nominal
   only_nominal <- dplyr::anti_join(
     nominal_strata,
     georef_strata,
@@ -118,11 +118,11 @@ extract_incremental_only_georef <- function(res) {
     dims <- x$dims
     only_georef <- x$only_georef
     
-    # Par défaut, on garde tout
+    # By default, everything is kept
     only_georef_incremental <- only_georef
     
-    # Si le niveau précédent est un sous-ensemble du niveau actuel,
-    # on enlève ce qui existait déjà au niveau précédent
+    # If the previous level is a subset of the current one,
+    # what already existed at the previous level is removed
     if (!is.null(previous_only_georef) &&
         !is.null(previous_dims) &&
         all(previous_dims %in% dims)) {
@@ -194,7 +194,7 @@ create_mismatch_report_rmd <- function(res_tests, output_file = "mismatch_report
     "# Detailed results"
   )
   
-  # Ajouter une section par test
+  # One section per test
   for (name in names(res_tests)) {
     
     safe_name <- gsub("\\+", "_", name)
@@ -266,14 +266,14 @@ extract_incremental_only_georef_by_year <- function(res) {
     
     only_georef_incremental <- only_georef
     
-    # Seulement pour les cas où year est présent
+    # Only when year is present
     if ("year" %in% dims) {
       
       base_dims <- setdiff(dims, "year")
       base_key <- paste(sort(base_dims), collapse = "|")
       base_index <- match(base_key, dims_strings)
       
-      # Si on retrouve la version correspondante sans year
+      # If the matching version without year is found
       if (!is.na(base_index)) {
         base_only_georef <- res[[base_index]]$only_georef
         
@@ -414,7 +414,7 @@ propose_georef_to_nominal_mappings_clean <- function(
   }
 
   georef <- georef %>% dplyr::mutate(year = as.character(lubridate::year(time_start))) %>% 
-    #on converti toutes les données en nombre en tonnes en mettant un facteur de converiosn de 100 kilos, c'est juste pour estimer c'est pas trop utilisé dans le score
+    # all the data in numbers converted to tonnes with a conversion factor of 100 kg: only an estimate, little used in the score
   dplyr::mutate(measurement_value = ifelse(measurement_unit == "t", measurement_value, measurement_value * 0.01))
     georef <- clean_char_cols(georef)
   nominal <- clean_char_cols(nominal)
@@ -496,7 +496,7 @@ propose_georef_to_nominal_mappings_clean <- function(
     )
   ]
   
-  # enlever les doublons déjà présents dans all_relaxations
+  # remove the duplicates already in all_relaxations
   relaxation_key <- function(x) paste(sort(x), collapse = "|")
   
   existing_keys <- vapply(all_relaxations, relaxation_key, character(1))
@@ -1106,12 +1106,12 @@ apply_proposed_mappings_to_raw_georef <- function(
   
   group_cols <- unique(c(id_cols, candidate_cols_order))
   
-  # Clés de strate au même niveau que le mapping
+  # Stratum keys at the level of the mapping
   georef_keys <- georef_raw %>%
     dplyr::distinct(dplyr::across(dplyr::all_of(group_cols))) %>%
     dplyr::mutate(.georef_row_id = dplyr::row_number())
   
-  # Colonnes utiles du mapping
+  # Useful columns of the mapping
   mapping_to_join <- candidate_mappings %>%
     dplyr::select(
       .georef_row_id,
@@ -1126,19 +1126,19 @@ apply_proposed_mappings_to_raw_georef <- function(
       preference_score
     )
   
-  # Table de correspondance au niveau des strates
+  # Correspondence table at the stratum level
   georef_keys_mapped <- georef_keys %>%
     dplyr::left_join(mapping_to_join, by = ".georef_row_id") %>%
     dplyr::mutate(
       fishing_mode_wcpfc_issue_unk_solved_original = fishing_mode_wcpfc_issue_unk_solved,
       
-      # seul fishing_mode est écrasé
+      # only fishing_mode is overwritten
       fishing_mode_wcpfc_issue_unk_solved = dplyr::coalesce(
         fishing_mode_nominal,
         fishing_mode_wcpfc_issue_unk_solved
       ),
       
-      # les autres sont ajoutées
+      # the others are added
       gear_type_solved = dplyr::coalesce(
         gear_type_nominal,
         gear_type
@@ -1172,7 +1172,7 @@ apply_proposed_mappings_to_raw_georef <- function(
       preference_score
     )
   
-  # On garde rawdata tel quel, avec ajout des colonnes mappées
+  # rawdata kept as is, with the mapped columns added
   out <- georef_raw %>%
     dplyr::select(-dplyr::any_of(c(
       "gear_type_solved",
@@ -1192,7 +1192,7 @@ apply_proposed_mappings_to_raw_georef <- function(
       suffix = c("", "_mapped")
     )
   
-  # garder seulement la version mappée de fishing_mode
+  # keep only the mapped version of fishing_mode
   if ("fishing_mode_wcpfc_issue_unk_solved_mapped" %in% names(out)) {
     out$fishing_mode_wcpfc_issue_unk_solved <- out$fishing_mode_wcpfc_issue_unk_solved_mapped
     out$fishing_mode_wcpfc_issue_unk_solved_mapped <- NULL

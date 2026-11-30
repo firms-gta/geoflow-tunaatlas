@@ -15,14 +15,14 @@ plot_diffs_from_nominal_files <- function(
   comparison_files <- setNames(path.expand(unname(comparison_files)), names(comparison_files))
   
   if (!dir.exists(main_dir)) {
-    stop("main_dir introuvable : ", main_dir)
+    stop("main_dir not found: ", main_dir)
   }
   
   read_for_diff <- function(file, value_col = "sum_t") {
     dat <- readr::read_csv(file, show_col_types = FALSE)
     
     if (!value_col %in% names(dat)) {
-      stop(sprintf("La colonne '%s' est absente dans : %s", value_col, file))
+      stop(sprintf("Column '%s' missing in: %s", value_col, file))
     }
     
     dat[[value_col]] <- suppressWarnings(as.numeric(dat[[value_col]]))
@@ -85,13 +85,13 @@ plot_diffs_from_nominal_files <- function(
   
   diff_results <- purrr::imap_dfr(comparison_files, function(nominal_file, target_filename) {
     if (!file.exists(nominal_file)) {
-      stop(sprintf("Fichier nominal introuvable pour '%s' : %s", target_filename, nominal_file))
+      stop(sprintf("Nominal file not found for '%s': %s", target_filename, nominal_file))
     }
     
     candidate_files <- candidate_files_all[basename(candidate_files_all) == target_filename]
     
     if (length(candidate_files) == 0) {
-      warning(sprintf("Aucun fichier '%s' trouvé dans %s", target_filename, main_dir))
+      warning(sprintf("No file '%s' found in %s", target_filename, main_dir))
       return(NULL)
     }
     
@@ -155,7 +155,7 @@ plot_diffs_from_nominal_files <- function(
   })
   
   if (is.null(diff_results) || nrow(diff_results) == 0) {
-    stop("Aucune comparaison n'a pu être réalisée.")
+    stop("No comparison could be made.")
   }
   
   diff_results <- diff_results %>%
@@ -217,9 +217,9 @@ plot_diffs_from_nominal_files <- function(
       ) +
       ggplot2::labs(
         x = "Étapes / dossiers",
-        y = "% de différence vs nominal",
+        y = "% difference with the nominal",
         color = "Identifiant",
-        title = paste("% de différence vs nominal -", comp)
+        title = paste("% difference with the nominal -", comp)
       )
   })
   names(diff_plots) <- comparison_names
@@ -241,9 +241,9 @@ plot_diffs_from_nominal_files <- function(
         ) +
         ggplot2::labs(
           x = "Étapes / dossiers",
-          y = "Nombre de lignes",
+          y = "Number of rows",
           color = "Identifiant",
-          title = paste("Évolution du nombre de lignes -", comp)
+          title = paste("Number of rows -", comp)
         )
     })
     names(lines_plots) <- comparison_names

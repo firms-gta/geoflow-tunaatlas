@@ -25,9 +25,9 @@ function_raise_data<-function(fact,source_authority_filter = c("IOTC", "CCSBT", 
   
   unk_dim <- setdiff(dim_perfectly_compatible_data, x_raising_dimensions)
   
-  # if(do_not_raise_perfectly_compatible_but_unknown_data){ # ca je pense que c'est pour augmenter la donnee que si elle est pas completemetn unk au acs ou ca on lenleve masi pas sur ça peu taussi permettre d'avoir lempreinte spatiale de trucs en 
-  #   # NUK complete
-  #   # la j'essaye en gros de faire en sorte que les UNK/NEI etc soient pas pris en compte dan sle georef mais que du coup ça soit retiré du nominal, ça revient presque à do_not_raise_any_unk c'est peut êtrre ça le emeiux
+  # if(do_not_raise_perfectly_compatible_but_unknown_data){ # I think this raises the data only when it is not completely unknown, in which case it is removed; not sure, it may also give the spatial footprint of things in
+  #   # complete UNK
+  #   # attempt: the UNK/NEI etc. are not taken into account in the georef but are then removed from the nominal; this is almost do_not_raise_any_unk, which may be the best option
   #   conds <- list()
   #   if ("fishing_mode"  %in% (unk_dim)) conds <- append(conds, expr(fishing_mode  == "UNK"))
   #   if ("fishing_fleet" %in% (unk_dim)) conds <- append(conds, expr(fishing_fleet == "NEI"))
@@ -35,10 +35,10 @@ function_raise_data<-function(fact,source_authority_filter = c("IOTC", "CCSBT", 
   #   
   #   
   #   perfectly_compatible_data <- dataset_to_raise %>%
-  #     # 1. Projection+filtrage 
+  #     # 1. Projection and filter
   #     dplyr::select(all_of(dim_perfectly_compatible_data)) %>%
   #     dplyr::filter(!!!conds) %>%
-  #     # 2. Inner‐join léger
+  #     # 2. Light inner join
   #     dplyr::inner_join(
   #       nominal_dataset_df %>% dplyr::select(all_of(dim_perfectly_compatible_data)),
   #       by = dim_perfectly_compatible_data
@@ -55,28 +55,28 @@ function_raise_data<-function(fact,source_authority_filter = c("IOTC", "CCSBT", 
   # vibe
   if (do_not_raise_perfectly_compatible_but_unknown_data) {
     
-    # dims ignorées par le raising = dims absentes de x_raising_dimensions
+    # dimensions ignored by the raising = dimensions not in x_raising_dimensions
     unk_dim <- setdiff(dim_perfectly_compatible_data, x_raising_dimensions)
     
-    # On construit les conditions UNK uniquement pour ces dims ignorées
+    # UNK conditions built for these ignored dimensions only
     conds <- list()
     if ("fishing_mode"  %in% unk_dim) conds <- append(conds, rlang::expr(fishing_mode  == "UNK"))
     if ("fishing_fleet" %in% unk_dim) conds <- append(conds, rlang::expr(fishing_fleet == "NEI"))
     if ("gear_type"     %in% unk_dim) conds <- append(conds, rlang::expr(gear_type     == "99.9"))
     
-    # Si aucune dim qui peut avoir des "UNK" n'est ignorée, il n'y a rien à faire
+    # If no dimension that can be "UNK" is ignored, there is nothing to do
     if (length(conds) > 0) {
       
-      # OR : dès qu'au moins une dimension ignorée est inconnue
+      # OR: as soon as at least one ignored dimension is unknown
       cond_or <- purrr::reduce(conds, ~ rlang::expr((!!.x) | (!!.y)))
       
-      # 1) Strates concernées côté georef (clé de jointure = dims complètes)
+      # 1) Strata concerned in the georef (join key = all the dimensions)
       strata_unk_georef <- dataset_to_raise %>%
         dplyr::select(dplyr::all_of(dim_perfectly_compatible_data)) %>%
         dplyr::filter(!!cond_or) %>%
         dplyr::distinct()
       
-      # 2) On ne garde que celles qui existent aussi dans le nominal (mêmes strates complètes)
+      # 2) Only those that also exist in the nominal (same complete strata)
       strata_unk_both <- strata_unk_georef %>%
         dplyr::inner_join(
           nominal_dataset_df %>% dplyr::select(dplyr::all_of(dim_perfectly_compatible_data)) %>% dplyr::distinct(),
@@ -84,24 +84,24 @@ function_raise_data<-function(fact,source_authority_filter = c("IOTC", "CCSBT", 
         ) %>%
         dplyr::distinct()
       
-      # Si on a des strates à traiter
+      # If there are strata to handle
       if (nrow(strata_unk_both) > 0) {
         
-        # 3) Sauvegarde des lignes georef correspondantes (valeurs) -> à réajouter à la fin
+        # 3) Matching georef rows (values) kept aside -> added back at the end
         perfectly_compatible_data_value <- dataset_to_raise %>%
           dplyr::semi_join(strata_unk_both, by = dim_perfectly_compatible_data)
         
-        # 4) Retirer ces lignes du georef pour qu'elles ne soient pas raisées
+        # 4) These rows removed from the georef so that they are not raised
         dataset_to_raise <- dataset_to_raise %>%
           dplyr::anti_join(strata_unk_both, by = dim_perfectly_compatible_data)
         
-        # 5) Côté nominal : soustraire la contribution déjà présente en georef
-        #    On calcule la somme georef (UNK ignoré) par strate complète.
+        # 5) Nominal: the contribution already in the georef is subtracted.
+        #    Sum of the georef (UNK ignored) by complete stratum.
         georef_sub <- perfectly_compatible_data_value %>%
           dplyr::group_by(dplyr::across(dplyr::all_of(dim_perfectly_compatible_data))) %>%
           dplyr::summarise(georef_val = sum(measurement_value, na.rm = TRUE), .groups = "drop")
         
-        #    Puis on ajuste le nominal sur ces strates: nominal = max(nominal - georef, 0)
+        #    Then the nominal of these strata is adjusted: nominal = max(nominal - georef, 0)
         nominal_dataset_df <- nominal_dataset_df %>%
           dplyr::left_join(georef_sub, by = dim_perfectly_compatible_data) %>%
           dplyr::mutate(
@@ -119,8 +119,8 @@ function_raise_data<-function(fact,source_authority_filter = c("IOTC", "CCSBT", 
     }
   }
   
-  if(raise_only_on_unk){ # on ne raise que sur les unk des nominales, mais on pourrait dire qu'on raise sur tout si en georef c'est de l'unK non ? apres on veut pas trop augmenter l'unk du georef mais c'est toujorus 
-    # bien d'augmenter l'unK de fishing_mode par exe si ça augmente les captures de SKJ qui est pas unk.
+  if(raise_only_on_unk){ # raising only on the unknown values of the nominal; we could raise on everything when the georef is unknown? We do not want to raise the georef unknown values too much, but it is still
+    # good to raise the unknown fishing_mode, for example, if it raises the catch of SKJ, which is known.
     conds <- list()
     if ("fishing_mode_wcpfc_issue_unk_solved"  %in% (unk_dim)) conds <- append(conds, expr(fishing_mode_wcpfc_issue_unk_solved  == "UNK"))
     if ("fishing_mode"  %in% (unk_dim)) conds <- append(conds, expr(fishing_mode  == "UNK"))
@@ -129,7 +129,7 @@ function_raise_data<-function(fact,source_authority_filter = c("IOTC", "CCSBT", 
     if ("gear_type"     %in% (unk_dim)) conds <- append(conds, expr(gear_type     == "99.9"))
     
     if (length(conds)) {
-      # réduire la liste en un unique OR
+      # reduce the list to a single OR
       cond_or <- reduce(conds, ~ expr( (!!.x) | (!!.y) ))
       
       nominal_dataset_df <- nominal_dataset_df %>%
@@ -175,12 +175,12 @@ function_raise_data<-function(fact,source_authority_filter = c("IOTC", "CCSBT", 
   #                     c("fishing_mode","fishing_fleet","gear_type"))
   #   
   #   if (length(cols)>0) {
-  #     # drapeaux de "unk" ligne à ligne
+  #     # "unk" flags, row by row
   #     flag <- Reduce(`|`, lapply(cols, function(col)
   #       df_rf[[col]] %in% c("UNK","NEI","99.9")
   #     ), init = FALSE)
   #     
-  #     # on ne touche qu'aux lignes concernées
+  #     # only the rows concerned are changed
   #     df_rf$rf[flag & df_rf$rf < 1] <- 1L
   #   }
   # }
@@ -208,7 +208,7 @@ function_raise_data<-function(fact,source_authority_filter = c("IOTC", "CCSBT", 
     dplyr::left_join(df_rf %>% filter(!is.na(rf), is.finite(rf)), by = x_raising_dimensions) %>% 
     dplyr::mutate(rf= ifelse(is.na(rf), 0, rf))%>%
     dplyr::mutate(value_raised = ifelse(!is.na(rf), measurement_value * rf, 0))%>%
-    dplyr::select(-dplyr::ends_with(".y")) %>%   # enlève les .y
+    dplyr::select(-dplyr::ends_with(".y")) %>%   # drops the .y columns
     dplyr::rename_with(~ sub("\\.x$", "", .x)) 
   
   # raise_incomplete_dataset_to_total_dataset<-raise_incomplete_dataset_to_total_dataset(df_input_incomplete = dataset_to_raise,
@@ -230,39 +230,39 @@ function_raise_data<-function(fact,source_authority_filter = c("IOTC", "CCSBT", 
   df_raised <- df_out %>% dplyr::filter(rf >= 1)
   df_rf_lowered_ff_nei <- df_rf_lowered %>% dplyr::filter(fishing_fleet == "NEI" & gear_type != "99.9")
   df_rf_lowered_gg_nei <- df_rf_lowered %>% dplyr::filter(gear_type == "99.9" & fishing_fleet != "NEI")
-  df_rf_lowered_gg_ff_nei <- df_rf_lowered %>% dplyr::filter(gear_type == "99.9" & fishing_fleet == "NEI") # pour l'instan je sais pas quoi faire d'eux, surement on laisse et on fait rien c'est tro complexe ce cas si on veut baisser
+  df_rf_lowered_gg_ff_nei <- df_rf_lowered %>% dplyr::filter(gear_type == "99.9" & fishing_fleet == "NEI") # not sure what to do with them for now, probably left as they are: this case is too complex if we want to decrease
   df_rf_lowered_known <- df_rf_lowered %>%
     filter(fishing_fleet != "NEI" & gear_type != "99.9")
   
   raised_no_ff <- df_raised %>% dplyr::ungroup()%>% dplyr::mutate(increase =abs(measurement_value - value_raised)) %>% dplyr::group_by(across(setdiff(colnames(df_raised), c("measurement_value", "rf","year", "fishing_fleet",
                                                                                                                                                                              "sum_value_df_input_incomplete", "sum_value_df_input_total", "value_raised" )))) %>%# dplyr::mutate(increase =abs(measurement_value - value_raised)) %>% dplyr::group_by(across(c(setdiff(raising_dimensions, c("fishing_fleet", "year")), "time_start", 
                                                                                                                #                                                          "time_end", "geographic_identifier"))) %>%
-    dplyr::summarise(increase=sum(increase)) # on caclule pour chaque strate de combein ca a augmente en tout pour tous les ff
+    dplyr::summarise(increase=sum(increase)) # for each stratum, how much it increased in all, over all the fleets
 
   corresponding_df_rf_raised_ff <-df_rf_lowered_ff_nei  %>% dplyr::left_join(raised_no_ff, by = c(setdiff(colnames(raised_no_ff), c("fishing_fleet", "year", "rf", "value_raised", "increase", "decrease")))) %>% 
     dplyr::mutate(increase = ifelse(is.na(increase), 0, increase)) %>%
-    dplyr::mutate(new_value = ifelse(decrease < increase, value_raised, measurement_value - increase ))# en gros si on augmente plus que ce qu'on baisse on accepte la baisse et si on augmente moins on acepte la baisse correspondante a l'augmentation
+    dplyr::mutate(new_value = ifelse(decrease < increase, value_raised, measurement_value - increase ))# if the increase is larger than the decrease, the decrease is accepted; if smaller, only the decrease matching the increase is accepted
     
 
-# Pareil pour gear unk ----------------------------------------------------
+# Same for the unknown gear ----------------------------------------------
 
   raised_no_gg <- df_raised  %>% dplyr::ungroup()%>% dplyr::mutate(increase =abs(measurement_value - value_raised)) %>% dplyr::group_by(across(setdiff(colnames(df_raised), c("measurement_value", "rf","year", "gear_type", 
                                                                                                                                                                               "sum_value_df_input_incomplete", "sum_value_df_input_total", "value_raised" )))) %>%# dplyr::mutate(increase =abs(measurement_value - value_raised)) %>% dplyr::group_by(across(c(setdiff(raising_dimensions, c("fishing_fleet", "year")), "time_start", 
     #                                                          "time_end", "geographic_identifier"))) %>%
-    dplyr::summarise(increase=sum(increase)) # on caclule pour chaque strate de combein ca a augmente en tout pour tous les ff
+    dplyr::summarise(increase=sum(increase)) # for each stratum, how much it increased in all, over all the fleets
   
   corresponding_df_rf_raised_gg <- df_rf_lowered_gg_nei  %>% dplyr::left_join(raised_no_gg,  by = c(setdiff(colnames(raised_no_gg), c("gear_type","year", "rf", "value_raised","increase", "decrease") ))) %>%  
     dplyr::mutate(increase = ifelse(is.na(increase), 0, increase)) %>%
-    dplyr::mutate(new_value = ifelse(decrease < increase, value_raised, measurement_value - increase )) # en gros si on augmente plus que ce qu'on baisse on accepte la baisse et si on augmente moins on acepte la baisse correspondante a l'augmentation  
-                  # donc si on augmente plus, on met bien le decreased (value_raised.x) et sinon on met le decrease mais on y rajoute l'increase
+    dplyr::mutate(new_value = ifelse(decrease < increase, value_raised, measurement_value - increase )) # if the increase is larger than the decrease, the decrease is accepted; if smaller, only the decrease matching the increase is accepted  
+                  # so with a larger increase, the decreased value (value_raised.x) is used, otherwise the decrease plus the increase
   
   # df_raised_t <- df_raised %>% dplyr::mutate(measurement_value = value_raised) %>% dplyr::select(colnames(data_raised$df))
   
   corresponding_df_rf_raised_gg_little <- corresponding_df_rf_raised_gg %>% dplyr::mutate(measurement_valuefinal = new_value ) %>% dplyr::select(-c(decrease, increase, new_value))%>%
-    dplyr::select(-dplyr::ends_with(".y")) %>%   # enlève les .y
+    dplyr::select(-dplyr::ends_with(".y")) %>%   # drops the .y columns
     dplyr::rename_with(~ sub("\\.x$", "", .x)) 
   corresponding_df_rf_raised_ff_little <- corresponding_df_rf_raised_ff %>% dplyr::mutate(measurement_valuefinal = new_value ) %>% dplyr::select(-c(decrease, increase, new_value))%>%
-    dplyr::select(-dplyr::ends_with(".y")) %>%   # enlève les .y
+    dplyr::select(-dplyr::ends_with(".y")) %>%   # drops the .y columns
     dplyr::rename_with(~ sub("\\.x$", "", .x)) 
   
   
@@ -301,12 +301,12 @@ function_raise_data<-function(fact,source_authority_filter = c("IOTC", "CCSBT", 
   # 
   # t <- data_raised_year_source_species %>% dplyr::full_join(data_raised_year_source_species_rf) %>% dplyr::mutate(t = sumrf1 < sum) %>% dplyr::mutate(diff = sumrf1 - sum)
   # 
-  # test_la_ou_cestbaisse <- conv_no_nominal %>% dplyr::full_join(data_raised, c("source_authority", "species", "gear_type", "fishing_fleet", "fishing_mode", "time_start", "time_end", 
+  # test_where_decreased <- conv_no_nominal %>% dplyr::full_join(data_raised, c("source_authority", "species", "gear_type", "fishing_fleet", "fishing_mode", "time_start", "time_end", 
   #                                                                              "geographic_identifier", "measurement", "measurement_type", "measurement_unit", "measurement_processing_level",
   #                                                                                         "geographic_identifier_nom", "group_species_iattc_sharks", "fishing_mode_wcpfc_issue_unk_solved", "group_gears"))
   # 
   # 
-  # a <- test_la_ou_cestbaisse%>% dplyr::mutate(measurement_value.x = ifelse(is.na(measurement_value.x), 0, measurement_value.x))%>%
+  # a <- test_where_decreased%>% dplyr::mutate(measurement_value.x = ifelse(is.na(measurement_value.x), 0, measurement_value.x))%>%
   #   dplyr::mutate(measurement_value.y = ifelse(is.na(measurement_value.y), 0, measurement_value.y))%>% dplyr::filter(measurement_value.x > measurement_value.y) 
   # 
   # anti_join <- conv_no_nominal %>% dplyr::full_join(data_raised, c("source_authority", "species", "gear_type", "fishing_fleet", "fishing_mode", "time_start", "time_end", 
@@ -343,7 +343,7 @@ function_raise_data<-function(fact,source_authority_filter = c("IOTC", "CCSBT", 
     
     if(decrease_when_rf_inferior_to_one){
       df_rf <- df_rf
-    } else { # si on decrease pas, on enlève pas les nombres qui correspondent à des tonnes qui n'ont pas été augmentées
+    } else { # without decrease, the numbers matching tonnes that were not raised are not removed
       df_rf <- df_rf %>% dplyr::filter(round(rf,6) > 1)
     }
     

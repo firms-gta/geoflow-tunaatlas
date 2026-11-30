@@ -46,10 +46,10 @@ if (nzchar(params$data_file)) {
 
   if (!file.exists(csv_file)) {
     if (file.exists(source_file_csv)) {
-      # copie depuis le dataspace
+      # copy from the dataspace
       file.copy(source_file_csv, csv_file, overwrite = TRUE)
     } else {
-      # sinon téléchargement
+      # otherwise download
       download.file(
         "https://zenodo.org/records/15405414/files/global_catch_tunaatlasird_level2_1950_2023_without_geom.csv?download=1",
         csv_file,

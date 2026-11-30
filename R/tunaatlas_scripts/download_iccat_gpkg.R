@@ -4,13 +4,13 @@ library(dplyr)
 
 url <- "https://www.iccat.int/Documents/Gis/ICCAT_gis.rar"
 output_csv <- "data/GTA_2026/iccat_shapefile.csv"
-layer_name <- "iccat_subareas"   # ex: "ICCAT_areas" ; sinon NULL = première couche
+layer_name <- "iccat_subareas"   # e.g. "ICCAT_areas"; NULL = first layer
 
-# 1. Télécharger le .rar
+# 1. Download the .rar
 rar_file <- file.path(tempdir(), "ICCAT_gis.rar")
 download.file(url, rar_file, mode = "wb")
 
-# 2. Extraire le .rar
+# 2. Extract the .rar
 extract_dir <- file.path(tempdir(), "ICCAT_gis_extract")
 dir.create(extract_dir, recursive = TRUE, showWarnings = FALSE)
 
@@ -19,10 +19,10 @@ if (nzchar(Sys.which("unrar"))) {
 } else if (nzchar(Sys.which("7z"))) {
   system2("7z", c("x", rar_file, paste0("-o", extract_dir), "-y"))
 } else {
-  stop("Il faut installer 'unrar' ou '7z' pour extraire le fichier .rar.")
+  stop("'unrar' or '7z' is needed to extract the .rar file.")
 }
 
-# 3. Trouver le GeoPackage
+# 3. Find the GeoPackage
 gpkg_file <- list.files(
   extract_dir,
   pattern = "\\.gpkg$",
@@ -31,33 +31,33 @@ gpkg_file <- list.files(
 )
 
 if (length(gpkg_file) == 0) {
-  stop("Aucun fichier .gpkg trouvé après extraction.")
+  stop("No .gpkg file found after extraction.")
 }
 
 gpkg_file <- gpkg_file[1]
 
-# 4. Choisir la couche
+# 4. Choose the layer
 layers_info <- sf::st_layers(gpkg_file)
 
 if (is.null(layer_name)) {
   layer_name <- layers_info$name[1]
-  message("Couche utilisée : ", layer_name)
+  message("Layer used: ", layer_name)
   message("Couches disponibles : ", paste(layers_info$name, collapse = ", "))
 } else if (!layer_name %in% layers_info$name) {
   stop(
-    "La couche demandée n'existe pas. Couches disponibles : ",
+    "The requested layer does not exist. Available layers: ",
     paste(layers_info$name, collapse = ", ")
   )
 }
 
-# 5. Lire la couche
+# 5. Read the layer
 x <- sf::st_read(gpkg_file, layer = layer_name, quiet = TRUE)
 
-# 6. Convertir la géométrie en WKT et écrire en CSV
+# 6. Convert the geometry to WKT and write as CSV
 x_csv <- x %>%
   dplyr::mutate(geometry = sf::st_as_text(sf::st_geometry(x))) %>%
   sf::st_drop_geometry()
 
 readr::write_csv(x_csv, output_csv)
 
-message("CSV créé : ", output_csv)
+message("CSV written: ", output_csv)

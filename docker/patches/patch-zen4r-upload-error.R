@@ -1,5 +1,5 @@
-# zen4R 0.10.6 : startFileUpload() plante en cas d'échec (`out$message` sur un logical).
-# Remplace la méthode pour afficher le vrai message de Zenodo. Sans effet si déjà appliqué.
+# zen4R 0.10.6: startFileUpload() crashes on failure (`out$message` on a logical).
+# Replaces the method to show the actual Zenodo message. No effect if already applied.
 if (requireNamespace("zen4R", quietly = TRUE)) {
   local({
     gen <- zen4R::ZenodoManager
@@ -29,16 +29,16 @@ if (requireNamespace("zen4R", quietly = TRUE)) {
       attr(patched, "gta_patched") <- TRUE
       tryCatch(gen$set("public", "startFileUpload", patched, overwrite = TRUE),
                error = function(e) { gen$unlock(); gen$set("public", "startFileUpload", patched, overwrite = TRUE) })
-      message("[patch] zen4R::ZenodoManager$startFileUpload patché")
+      message("[patch] zen4R::ZenodoManager$startFileUpload patched")
     }
   })
 }
-# zen4R 0.10.6 : une erreur passagère de Zenodo (504 Gateway Timeout, 502, 503,
-# 429, coupure réseau) fait planter tout le workflow, car la page HTML d'erreur
-# est lue comme du JSON ("lexical error: invalid char in json text"). On
-# relance la requête quelques fois, avec une attente croissante, avant
-# d'abandonner. Attention : un POST qui a expiré côté passerelle a pu aboutir
-# côté Zenodo ; la relance peut alors créer un brouillon en double.
+# zen4R 0.10.6: a transient Zenodo error (504 Gateway Timeout, 502, 503, 429,
+# network cut) crashes the whole workflow, as the HTML error page is read as
+# JSON ("lexical error: invalid char in json text"). The request is retried a
+# few times, with a growing wait, before giving up. Beware: a POST that timed
+# out at the gateway may have succeeded at Zenodo; the retry may then create a
+# duplicate draft.
 if (requireNamespace("zen4R", quietly = TRUE)) {
   local({
     gen <- zen4R::ZenodoRequest
@@ -72,7 +72,7 @@ if (requireNamespace("zen4R", quietly = TRUE)) {
       }
       set("execute_once", once)
       set("execute", retry)
-      message("[patch] zen4R::ZenodoRequest$execute : relance sur erreur passagère")
+      message("[patch] zen4R::ZenodoRequest$execute: retry on transient errors")
     }
   })
 }

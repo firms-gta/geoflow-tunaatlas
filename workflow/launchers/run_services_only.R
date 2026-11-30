@@ -23,9 +23,9 @@ require(geoflow)
 cat(format(Sys.time()), "- packages charges\n")
 
 source("workflow/launchers/GTA_2026_creation.R")
-cat(format(Sys.time()), "- GTA_2026_creation.R sourcé\n")
+cat(format(Sys.time()), "- GTA_2026_creation.R sourced\n")
 source("workflow/launchers/workflow_helpers.R")
-cat(format(Sys.time()), "- helpers sourcés, lancement du workflow\n")
+cat(format(Sys.time()), "- helpers sourced, starting the workflow\n")
 # Settings: the single .env at the repository root (template: env.example)
 if (!file.exists(here::here(".env"))) {
   stop("No .env at the repository root: copy env.example to .env and fill it in.",

@@ -67,7 +67,7 @@ cwp_grid_file <- here::here("data/cl_areal_grid.csv")
 zip_url  <- "https://github.com/fdiwg/fdi-codelists/raw/main/global/cwp/cl_areal_grid.zip"
 zip_path <- here::here("data/cl_areal_grid.zip")
 
-# S'assurer que le dossier data existe
+# Make sure the data folder exists
 dir.create(dirname(cwp_grid_file), recursive = TRUE, showWarnings = FALSE)
 
 if (file.exists(cwp_grid_file)) {
@@ -90,7 +90,7 @@ default_dims <- c("no")
 get_bool <- function(flag, default = FALSE) {
   if (!has_arg(flag)) return(default)
   val <- get_arg(flag, default = NA_character_)
-  if (is.na(val) || val == "") return(TRUE)  # si juste "--flag" => TRUE
+  if (is.na(val) || val == "") return(TRUE)  # just "--flag" => TRUE
   val <- tolower(trimws(val))
   val %in% c("1","true","t","yes","y")
 }
@@ -167,8 +167,8 @@ message("parameter_filtering = ",
 print(parameter_filtering)
 
 dataset <- qs::qread(path_to_dataset)
-dataset$geom <- NULL #removign geom column sinon trop de problemes
-dataset$geom_wkt <- NULL#removign geom column sinon trop de problemes
+dataset$geom <- NULL # geom column removed, otherwise too many problems
+dataset$geom_wkt <- NULL# geom column removed, otherwise too many problems
 
 
 dataset_filtered <- safe_filter(dataset, parameter_filtering)
@@ -176,7 +176,7 @@ message("n before = ", nrow(dataset),
         " | n after = ", nrow(dataset_filtered))
 # to do, create .nc with two variables, catch_t and catch_no in the same .nc, not done yet
 
-# dataset_filtered <- as.data.frame(CWP.dataset::filtering_function(dataset, parameter_filtering = parameter_filtering)) #a etster ça peut marche si on charge pas plyr
+# dataset_filtered <- as.data.frame(CWP.dataset::filtering_function(dataset, parameter_filtering = parameter_filtering)) # to test: may work if plyr is not loaded
 message("dims = ", paste(dims, collapse = ", "))
 message("filtering = ", paste(parameter_filtering, collapse = ", "))
 message("cols dataset_filtered = ", paste(head(names(dataset_filtered), 50), collapse = ", "))

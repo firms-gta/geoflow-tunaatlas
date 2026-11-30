@@ -773,11 +773,11 @@ export_netcdf_by_species <- function(
     log_line("[START] species=%s | n=%s",
              sp, format(nrow(sp_df), big.mark = " "))
     
-    # on enlève species (sinon ça devient une dimension implicite)
+    # species removed (otherwise it becomes an implicit dimension)
     sp_df_in <- sp_df %>%
       dplyr::select(-species)
     
-    # metadata spécifique espèce
+    # species specific metadata
     md_sp <- dataset_metadata
     md_sp$identifier <- paste0("_", sp, "_", dataset_metadata$identifier)
     md_sp$sp_resolution <- sp_resolution
@@ -944,7 +944,7 @@ cwp_grid_file <- here::here("data/cl_areal_grid.csv")
 zip_url  <- "https://github.com/fdiwg/fdi-codelists/raw/main/global/cwp/cl_areal_grid.zip"
 zip_path <- here::here("data/cl_areal_grid.zip")
 
-# S'assurer que le dossier data existe
+# Make sure the data folder exists
 dir.create(dirname(cwp_grid_file), recursive = TRUE, showWarnings = FALSE)
 
 if (file.exists(cwp_grid_file)) {

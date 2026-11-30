@@ -43,7 +43,7 @@ convert_number_to_nominal <- function(georef_dataset, global_nominal_catch_firms
     if ("gear_type"     %in% (unk_dim)) conds <- append(conds, expr(gear_type     == "99.9"))
     
     if (length(conds)) {
-      # réduire la liste en un unique OR
+      # reduce the list to a single OR
       cond_or <- reduce(conds, ~ expr( (!!.x) | (!!.y) ))
       
       global_nominal_catch_firms_level0 <- global_nominal_catch_firms_level0 %>%
@@ -139,7 +139,7 @@ convert_number_to_nominal <- function(georef_dataset, global_nominal_catch_firms
   
   georef_and_nominal_augmentation <- georef_dataset_number %>%
     dplyr::left_join(global_nominal_catch_firms_level0, by = strata) %>%
-    dplyr::mutate(id___temp = dplyr::row_number()) %>%  # identifiant temporaire pour chaque ligne
+    dplyr::mutate(id___temp = dplyr::row_number()) %>%  # temporary identifier of each row
     dplyr::group_by(across(all_of(strata))) %>%
     dplyr::mutate(sum = sum(measurement_value.x, na.rm = TRUE)) %>%
     dplyr::ungroup() %>%
