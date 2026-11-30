@@ -8,8 +8,9 @@ published to the GitHub Container Registry (GHCR).
 | Workflow file | Trigger | What it checks |
 | --- | --- | --- |
 | `workflow-launcher-checks.yml` | pull requests touching the launcher or the Dockerfile | launcher scripts parse, `tests/smoke_test_launcher.R`, required patches present in the `Dockerfile` |
-| `test_whole_compose.yml` | push on `master` and the feature branch, manual | end-to-end run of the full stack on the sample data, then publication of the tested image |
-| `reports.yml` | tags `v*`, manual | complete run on the real data, reports on GitHub Pages, comparison with an earlier run |
+| `test_whole_compose.yml` | push on `master` and `dev`, manual (any branch) | end-to-end run of the full stack on the sample data, then publication of the tested image; optionally starts `reports.yml` |
+| `reports.yml` | tags `v*`, manual | complete run on the real data, georef vs nominal checks, reports on GitHub Pages, comparison with an earlier run |
+| `compare_runs.yml` | manual | comparison of two archived complete runs (e.g. `dev` and `master`), without running anything |
 
 ## End-to-end test (`test_whole_compose.yml`)
 
@@ -26,7 +27,10 @@ published to the GitHub Container Registry (GHCR).
    `GTA_RUN_USER=1000:1000` and `GTA_MOUNT_CODE=false`, so the code inside the
    image is tested, not the checkout.
 4. **On failure**, print the logs of all services.
-5. **On success of a push**, publish the image that was just tested.
+5. **On success**, publish the image that was just tested (push, or started
+   by hand on any branch: `sha-<commit>-dev` outside `master`).
+6. **With `full_run=true`** (started by hand), start `reports.yml` on the same
+   branch.
 
 Covered: database model and code lists, the three pre-harmonisation branches,
 nominal catch, effort, Level 0, and publication to PostGIS, GeoServer,
@@ -46,7 +50,9 @@ compares the run with an earlier one:
    `CWP.dataset::cwp_aggregate()`): values summed by year, 5° square and all
    the other dimensions, about 20 MB in all.
 2. **Reference**: the last summary archived in the GitHub release
-   `run-summaries`, or the one named in the `compare_with` input.
+   `run-summaries`, or the one given by the `compare_with` input: a summary
+   name (`summary_20261123_324c380`) or a branch or tag (`master`: its last
+   archived run).
 3. **Comparison** (`gta_compare_summaries()`, report
    `docs/reports/run_comparison.Rmd`): for each dataset and each tRFMO, the
    years present in both runs are compared (totals, strata present in one run
@@ -60,13 +66,33 @@ compares the run with an earlier one:
    release `run-summaries` (no time limit, unlike the artifacts). Other
    branches archive nothing and do not deploy GitHub Pages.
 
-To check the differences of a branch before merging it into `dev`:
+Before the comparison, after level 2, the **checks** compare the
+georeferenced catch with the nominal catch after each level 2 step (step
+`reports` of the launcher, see §9 of [RUNNING_ADVANCED.md](RUNNING_ADVANCED.md));
+their plots are linked on the index page. They are not fatal, and are skipped
+with `checks=false`.
+
+To check the differences of a branch before merging it into `dev` (its image
+does not exist yet: `test_whole_compose.yml` builds, tests and publishes it,
+then starts `reports.yml`):
 
 ```bash
-gh workflow run reports.yml --ref feature/no-ref/my-branch
+gh workflow run test_whole_compose.yml --ref feature/no-ref/my-branch \
+  -f full_run=true -f compare_with=dev
 ```
 
-The comparison is then in the artifact of the run. The summary of the
+The comparison is then in the artifact of the run of `reports.yml`.
+
+To compare two runs already archived, e.g. `dev` with `master` before a
+release, without running anything (a few minutes):
+
+```bash
+gh workflow run compare_runs.yml -f new=dev -f previous=master
+```
+
+Each side is a summary name or a branch or tag (its last archived run). The
+report is the artifact `run-comparison`, its short version is on the page of
+the run. The summary of the
 datasets of an earlier run can be archived without running the workflow
 again, as long as its artifacts exist (14 days): run `reports.yml` on `dev`
 with `datasets_from_run=<run id>`.

@@ -1,9 +1,29 @@
+# Builds the image of the commit, tests it on the sample data, then publishes
+# it on GHCR (sha-<commit> on master, sha-<commit>-dev elsewhere), where the
+# complete run (reports.yml) takes it.
+#
+# Pushes on dev and master run it. Any other branch is tested by hand, and its
+# image published the same way, e.g. to check its differences on the real
+# data before a merge:
+#   gh workflow run test_whole_compose.yml --ref <branch> -f full_run=true
+# full_run=true then starts reports.yml on the same branch (compared with the
+# last archived run, or with compare_with, e.g. dev).
 name: CI GTA workflow
 
 on:
   push:
     branches: [master, dev]
   workflow_dispatch:
+    inputs:
+      full_run:
+        description: "After the tests, start the complete run on the real data (reports.yml) on this branch"
+        type: boolean
+        required: false
+        default: false
+      compare_with:
+        description: "For that complete run: run to compare with (summary name, or branch e.g. dev or master). Empty = the last one archived"
+        required: false
+        default: ""
 
 jobs:
   gta-workflow:
@@ -11,6 +31,7 @@ jobs:
     permissions:
       contents: read
       packages: write
+      actions: write   # start reports.yml (full_run)
     env:
       GTA_IMAGE: gta-workflow:ci-${{ github.sha }}
     steps:
@@ -148,8 +169,10 @@ jobs:
         if: always()
         run: sudo chown -R "$(id -u):$(id -g)" runtime
 
+      # Also when started by hand: a branch other than dev/master can then be
+      # run on the real data by reports.yml
       - name: Push the tested image to GHCR
-        if: success() && github.event_name == 'push'
+        if: success()
         run: |
           REPO=ghcr.io/firms-gta/gta-workflow
           SHA=sha-${GITHUB_SHA::7}
@@ -167,7 +190,7 @@ jobs:
           done
           
       - name: Build and push the RStudio image
-        if: success() && github.event_name == 'push'
+        if: success()
         run: |
           REPO=ghcr.io/firms-gta/gta-workflow
           if [[ "$GITHUB_REF_NAME" == "master" ]]; then
@@ -182,3 +205,14 @@ jobs:
           docker buildx build --target rstudio \
             --cache-from type=registry,ref=ghcr.io/firms-gta/gta-workflow:buildcache \
             -t "$BASE-rstudio" -t "$MOVING" --push .
+
+      - name: Start the complete run on the real data
+        if: success() && github.event.inputs.full_run == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          COMPARE_WITH: ${{ github.event.inputs.compare_with }}
+        run: |
+          gh workflow run reports.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" \
+            -f compare_with="$COMPARE_WITH"
+          echo "Started: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/workflows/reports.yml?query=branch%3A${GITHUB_REF_NAME}" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
