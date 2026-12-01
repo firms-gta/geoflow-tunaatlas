@@ -34,7 +34,9 @@ whose cells are classified from their CWP code.}
 
 \item{unit_conversion_convert}{Convert the units (IOTC and IRD factors).}
 
-\item{unit_conversion_iotc_file}{CSV of the IOTC conversion factors.}
+\item{unit_conversion_iotc_file}{CSV of the IOTC conversion factors (by
+month, gear, species and area); the factors of its last year are used for
+the later years of the data (gta_extend_conversion_factors()).}
 
 \item{unit_conversion_ird_file}{CSV of the IRD conversion factors.}
 
