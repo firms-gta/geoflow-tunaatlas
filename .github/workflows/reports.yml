@@ -26,15 +26,17 @@
 # also takes a branch name (e.g. master: its last archived run). Two archived
 # runs, e.g. dev and master, are compared without any run by compare_runs.yml.
 #
-# Run of another branch's code: image_tag picks the image, so the datasets are
-# produced by the code of that image (the summary and the reports by the code
-# of this commit), and label records the run under a branch name. Before a
-# merge of dev into master, from dev:
+# Run of another branch's code: image_tag picks the image that produces the
+# datasets (code and packages of that branch); the reports, the summary and the
+# comparison are made with the image of this commit (code and packages of this
+# commit, e.g. a newer CWP.dataset). label records the run under a branch name.
+# Before a merge of dev into master, from dev:
 #   gh workflow run reports.yml --ref dev -f image_tag=latest -f label=master -f checks=false
 # runs the code of master (image latest), archives the summary as a master run
 # (commit read from the image) and compares it with the last archived run (dev).
-# Without label, a run with image_tag archives nothing. Such a run never deploys
-# GitHub Pages.
+# With datasets_from_run as well, the datasets of an earlier run made with that
+# image are reused. Without label, a run with image_tag archives nothing. Such
+# a run never deploys GitHub Pages.
 #
 # Checks: after level 2, the georeferenced catch is compared with the nominal
 # catch after each level 2 processing step (R/tunaatlas_scripts/checks, step
@@ -115,9 +117,6 @@ jobs:
             if [[ -z "$IMAGE_TAG" ]]; then
               echo "::error::label is only used with image_tag (a run with the image of this commit is recorded under this branch)"; exit 1
             fi
-            if [[ -n "$FROM_RUN" ]]; then
-              echo "::error::label cannot be used with datasets_from_run"; exit 1
-            fi
             if [[ ! "$LABEL" =~ ^[A-Za-z0-9._/-]+$ ]]; then
               echo "::error::label must be a branch or tag name"; exit 1
             fi
@@ -147,26 +146,42 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Pull the workflow image
+      # Two images: DATA_IMAGE produces the datasets (image_tag, or the image of
+      # this commit), IMAGE makes the reports, the summary and the comparison
+      # with the code of this commit (always the image of this commit when it
+      # exists: the code of this commit may need newer packages)
+      - name: Pull the workflow images
         run: |
           REPO=ghcr.io/firms-gta/gta-workflow
+          pull_first() {   # the first tag that can be pulled, printed as an image name
+            local t
+            for t in "$@"; do
+              if docker pull "$REPO:$t" >&2; then echo "$REPO:$t"; return 0; fi
+            done
+            return 1
+          }
+          OWN=$(pull_first "sha-${GITHUB_SHA::7}" "sha-${GITHUB_SHA::7}-dev") || OWN=""
           if [[ -n "$IMAGE_TAG" ]]; then
-            CANDIDATES=("$IMAGE_TAG")
-          else
-            CANDIDATES=("sha-${GITHUB_SHA::7}" "sha-${GITHUB_SHA::7}-dev")
-          fi
-          for t in "${CANDIDATES[@]}"; do
-            if docker pull "$REPO:$t"; then
-              echo "IMAGE=$REPO:$t" >> "$GITHUB_ENV"
-              # Commit the image was built from (label set by test_whole_compose.yml)
-              rev=$(docker image inspect --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}' "$REPO:$t" 2>/dev/null || true)
-              echo "Image $REPO:$t built from commit ${rev:-unknown}"
-              echo "IMAGE_REVISION=$rev" >> "$GITHUB_ENV"
-              exit 0
+            DATA=$(pull_first "$IMAGE_TAG") || { echo "::error::Image $REPO:$IMAGE_TAG not found"; exit 1; }
+            if [[ -z "$OWN" ]]; then
+              echo "::warning::No image for this commit (sha-${GITHUB_SHA::7}[-dev]): the reports and the summary are made with $DATA and may fail if the code of this commit needs newer packages"
+              OWN=$DATA
             fi
-          done
-          echo "::error::No image found for: ${CANDIDATES[*]}. Has test_whole_compose.yml passed on this commit? For a branch other than dev/master: gh workflow run test_whole_compose.yml --ref $GITHUB_REF_NAME -f full_run=true"
-          exit 1
+          else
+            if [[ -z "$OWN" ]]; then
+              echo "::error::No image found for sha-${GITHUB_SHA::7}[-dev]. Has test_whole_compose.yml passed on this commit? For a branch other than dev/master: gh workflow run test_whole_compose.yml --ref $GITHUB_REF_NAME -f full_run=true"
+              exit 1
+            fi
+            DATA=$OWN
+          fi
+          # Commit the datasets image was built from (label set by test_whole_compose.yml)
+          rev=$(docker image inspect --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}' "$DATA" 2>/dev/null || true)
+          echo "Datasets: $DATA (commit ${rev:-unknown}); reports and summary: $OWN"
+          {
+            echo "IMAGE=$OWN"
+            echo "DATA_IMAGE=$DATA"
+            echo "IMAGE_REVISION=$rev"
+          } >> "$GITHUB_ENV"
 
       - name: Download the raw data
         if: env.FROM_RUN == ''
@@ -230,7 +245,7 @@ jobs:
               -e GTA_SUMMARISE_INVALID_RAW=false \
               -e GTA_BOOTSTRAP_RESTORE_RENV=false \
               "$@" \
-              "$IMAGE" || rc=$?
+              "$DATA_IMAGE" || rc=$?
             echo "::endgroup::"
             echo "After $steps:"; df -h / | tail -1; sudo du -sh "$D" runtime/jobs
             return "$rc"   # the status of the step, also inside an if
@@ -398,19 +413,21 @@ jobs:
             SRC_DATE=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$FROM_RUN" --jq .created_at)
             SRC_BRANCH=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$FROM_RUN" --jq .head_branch)
             SRC_RUN=$FROM_RUN
-          elif [[ -n "$IMAGE_TAG" ]]; then
-            # Datasets produced by the code of the image, not of this commit
-            if [[ ! "$IMAGE_REVISION" =~ ^[0-9a-f]{40}$ ]]; then
-              if [[ -n "$LABEL" ]]; then
-                echo "::error::Image $IMAGE has no commit label (org.opencontainers.image.revision): cannot be recorded as a run of $LABEL"; exit 1
-              fi
-              IMAGE_REVISION=$GITHUB_SHA
-            fi
-            SRC_SHA=$IMAGE_REVISION; SRC_DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-            SRC_BRANCH=${LABEL:-image $IMAGE_TAG}; SRC_RUN=$GITHUB_RUN_ID
           else
             SRC_SHA=$GITHUB_SHA; SRC_DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ)
             SRC_BRANCH=$GITHUB_REF_NAME; SRC_RUN=$GITHUB_RUN_ID
+          fi
+          if [[ -n "$IMAGE_TAG" ]]; then
+            # Datasets produced by the code of the image, not of this commit
+            # (with datasets_from_run: that run is expected to have used it)
+            if [[ ! "$IMAGE_REVISION" =~ ^[0-9a-f]{40}$ ]]; then
+              if [[ -n "$LABEL" ]]; then
+                echo "::error::Image $DATA_IMAGE has no commit label (org.opencontainers.image.revision): cannot be recorded as a run of $LABEL"; exit 1
+              fi
+              IMAGE_REVISION=$SRC_SHA
+            fi
+            SRC_SHA=$IMAGE_REVISION
+            SRC_BRANCH=${LABEL:-image $IMAGE_TAG}
           fi
           NAME="summary_$(date -u -d "$SRC_DATE" +%Y%m%d)_${SRC_SHA::7}"
           echo "SUMMARY_NAME=$NAME" >> "$GITHUB_ENV"
@@ -429,7 +446,7 @@ jobs:
               print(s[, list(rows = .N, value = sum(measurement_value)), by = list(dataset, measurement_unit)])'
           cat > "run-summary/$NAME.json" <<EOF
           {"commit": "$SRC_SHA", "run": "$SRC_RUN", "date": "$SRC_DATE",
-           "branch": "$SRC_BRANCH", "image": "$IMAGE", "input": "$RAW_DATA_URL"}
+           "branch": "$SRC_BRANCH", "image": "$DATA_IMAGE", "input": "$RAW_DATA_URL"}
           EOF
           ls -la run-summary
 
@@ -576,7 +593,7 @@ jobs:
           ${summaries_html}
           <p>Rendered on $(date -u +%Y-%m-%d) from commit
           <code>${GITHUB_SHA::7}</code> with image <code>${IMAGE}</code>,
-          on the datasets produced by the complete workflow run of this commit.</p>
+          on the datasets produced with image <code>${DATA_IMAGE}</code>.</p>
           </body></html>
           EOF
 
