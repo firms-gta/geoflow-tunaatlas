@@ -10,8 +10,8 @@ gta_rawdata_iotc_effort_all(data)
 \item{data}{The raw dataset: a data frame, or the path to the file.}
 }
 \value{
-The harmonized dataset (data frame), as written by the geoflow action
-(iotc/effort/all/action_iotc_effort_all.R).
+The harmonized dataset (data frame), as written by the geoflow action of the raw
+datasets (workflow/actions/harmonise_raw_dataset.R).
 }
 \description{
 This geoflow step reads an IOTC effort raw dataset and formats it into the

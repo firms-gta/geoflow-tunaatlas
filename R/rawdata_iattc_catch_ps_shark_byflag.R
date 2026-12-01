@@ -13,8 +13,8 @@
 #' @author Paul Taconet, IRD \email{paul.taconet@ird.fr}
 #'
 #' @param data The raw dataset: a data frame, or the path to the file.
-#' @return The harmonized dataset (data frame), as written by the geoflow action
-#'   (iattc/catch/ps_shark_byflag/action_iattc_catch_ps_shark_byflag.R).
+#' @return The harmonized dataset (data frame), as written by the geoflow action of the raw
+#'   datasets (workflow/actions/harmonise_raw_dataset.R).
 #' @export
 gta_rawdata_iattc_catch_ps_shark_byflag <- function(data) {
   # Samples of the input and output data (from the former script)

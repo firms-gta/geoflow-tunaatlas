@@ -14,8 +14,8 @@
 #' @author Bastien Grasset, IRD \email{bastien.grasset@ird.fr}
 #'
 #' @param data The raw dataset: a data frame, or the path to the file.
-#' @return The harmonized dataset (data frame), as written by the geoflow action
-#'   (iattc/effort/ps_byschool/action_iattc_effort_ps_byschool.R).
+#' @return The harmonized dataset (data frame), as written by the geoflow action of the raw
+#'   datasets (workflow/actions/harmonise_raw_dataset.R).
 #' @export
 gta_rawdata_iattc_effort_ps_byschool <- function(data) {
   path_to_raw_dataset <- gta_path(data)

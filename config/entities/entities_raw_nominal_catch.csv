@@ -26,7 +26,8 @@ process:Data upload[""The CSV file was integrated into the Tuna Atlas database."
 sourceType:other_
 uploadSource:fact_tables.catch_
 uploadType:dbtable_
-action:action_cwp_format.R@./R/tunaatlas_scripts/pre-harmonization/cwp_format/action_cwp_format.R"
+action:harmonise_raw_dataset[R harmonization script]@./workflow/actions/harmonise_raw_dataset.R_
+action_option_dataset:iccat/nominal/cwp_format"
 id:nominal_catch_iotc_level0,title:Annual catch of tuna tuna-like and shark species in the Indian Ocean (%temporal_extent:start% - %temporal_extent:end%) aggregated by FAO zone (IOTC level 0),"abstract:""This dataset lists the annually-spatially aggregated catch of tuna, tuna-like and shark species from the Indian Ocean Tuna Commission (IOTC) from %temporal_extent:start% to %temporal_extent:start%. Species-specific catches are stratified by year, fishing gear, vessel flag reporting country and area (FAO areas). It corresponds to the IOTC nominal catch (task1) dataset.
 
 This dataset was downloaded on the IOTC website. It was then restructured to be in line with the Tuna atlas database structure (columns normalization, names, etc.). However the content of data and the code lists were kept exactly as their are available in the source dataset.
@@ -58,7 +59,8 @@ process:Data upload[""The CSV file was integrated into the Tuna Atlas database."
 sourceType:other_
 uploadSource:fact_tables.catch_
 uploadType:dbtable_
-action:action_cwp_format.R@./R/tunaatlas_scripts/pre-harmonization/cwp_format/action_cwp_format.R"
+action:harmonise_raw_dataset[R harmonization script]@./workflow/actions/harmonise_raw_dataset.R_
+action_option_dataset:iotc/nominal/cwp_format"
 id:nominal_catch_iattc_level0,title:Annual catch of tuna and tuna-like species in the East Pacific Ocean (%temporal_extent:start% - %temporal_extent:end%) (IATTC level 0),"abstract:""This dataset lists the annually-spatially aggregated catch of tuna and tuna-like species from the Commission for the Inter-American Tropical Tuna Commission (IATTC) from %temporal_extent:start% to %temporal_extent:end%. Species-specific catches are stratified by year, fishing gear, vessel flag reporting country. It corresponds to the IATTC nominal catch (task1) dataset.
 
 This dataset was downloaded on the IATTC website. It was then restructured to be in line with the Tuna atlas database structure (columns normalization, names, etc.). However the content of data and the code lists were kept exactly as their are available in the source dataset.""",,"owner:nvogel@iattc.org_
@@ -79,7 +81,8 @@ process:Data upload[""The CSV file was integrated into the Tuna Atlas database."
 sourceType:other_
 uploadSource:fact_tables.catch_
 uploadType:dbtable_
-action:action_iattc_nominal_all.R@./R/tunaatlas_scripts/pre-harmonization/iattc/nominal/all/action_iattc_nominal_all.R"
+action:harmonise_raw_dataset[R harmonization script]@./workflow/actions/harmonise_raw_dataset.R_
+action_option_dataset:iattc/nominal/all"
 nominal_catch_wcpfc_level0,"title:Annual catch of tuna, tuna-like and shark species in the West Pacific Ocean (%temporal_extent:start% - %temporal_extent:end%) (WCPFC level 0)","abstract:This dataset lists the annually-spatially aggregated catch of tuna, tuna-like and shark species from the Western and Central Pacific Fisheries Commission (WCPFC) from %temporal_extent:start% to %temporal_extent:end%. Species-specific catches are stratified by year, fishing gear, vessel flag reporting country. It corresponds to the catch part of the WCPFC nominal catch (task1) dataset.
  
 This dataset was downloaded on the WCPFC website. It was then restructured to be in line with the Tuna atlas database structure (columns normalization, names, etc.). However the content of data and the code lists were kept exactly as their are available in the source dataset.
@@ -116,7 +119,8 @@ process:Data upload[""The CSV file was integrated into the Tuna Atlas database."
 sourceType:other_
 uploadSource:fact_tables.catch_
 uploadType:dbtable_
-action:action_wcpfc_nominal_all.R@./R/tunaatlas_scripts/pre-harmonization/wcpfc/nominal/all/action_wcpfc_nominal_all.R"
+action:harmonise_raw_dataset[R harmonization script]@./workflow/actions/harmonise_raw_dataset.R_
+action_option_dataset:wcpfc/nominal/all"
 nominal_catch_ccsbt_level0__bygear,title:Annual catch of Southern Bluefin Tuna in the Southern hemisphere oceans (%temporal_extent:start% - %temporal_extent:end%) (CCSBT level 0),"abstract:""This dataset lists the annually-spatially aggregated catch of Southern Bluefin Tuna (SBT) from the Commission for the Conservation of Southern Bluefin Tuna (CCSBT) from %temporal_extent:start% to %temporal_extent:end%. Species-specific catches are stratified by year and fishing gear. It corresponds to the CCSBT nominal catch (task1) dataset.
  
 This dataset was downloaded on the CCSBT website. It was then restructured to be in line with the Tuna atlas database structure (columns normalization, names, etc.). However the content of data and the code lists were kept exactly as their are available in the source dataset.
@@ -147,4 +151,5 @@ process:Data upload[""The CSV file was integrated into the Tuna Atlas database."
 sourceType:other_
 uploadSource:fact_tables.catch_
 uploadType:dbtable_
-action:action_ccsbt_nominal_bygear.R@./R/tunaatlas_scripts/pre-harmonization/ccsbt/nominal/bygear/action_ccsbt_nominal_bygear.R"
+action:harmonise_raw_dataset[R harmonization script]@./workflow/actions/harmonise_raw_dataset.R_
+action_option_dataset:ccsbt/nominal/bygear"

@@ -37,8 +37,8 @@ preparing them for integration into the Tuna Atlas database according to specifi
 This script works with any dataset that has the first 5 columns named and ordered as follow: {YY|MM|LAT5|LON5|DAYS} followed by a list of columns specifing the species codes with "_N" for catches expressed in number and "_T" for catches expressed in tons
 
 @param data The raw dataset: a data frame, or the path to the file.
-@return The harmonized dataset (data frame), as written by the geoflow action
-  (wcpfc/effort/driftnet/action_wcpfc_effort_driftnet.R).
+@return The harmonized dataset (data frame), as written by the geoflow action of the raw
+  datasets (workflow/actions/harmonise_raw_dataset.R).
 
 ```{r}
 # Packages the function uses unqualified, attached as in the workflow

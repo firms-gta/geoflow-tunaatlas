@@ -13,8 +13,8 @@
 #' @author Bastien Grasset, IRD \email{bastien.grasset@ird.fr}
 #'
 #' @param data The raw dataset: a data frame, or the path to the file.
-#' @return The harmonized dataset (data frame), as written by the geoflow action
-#'   (wcpfc/catch/ll/action_wcpfc_catch_ll.R).
+#' @return The harmonized dataset (data frame), as written by the geoflow action of the raw
+#'   datasets (workflow/actions/harmonise_raw_dataset.R).
 #' @export
 gta_rawdata_wcpfc_catch_ll <- function(data) {
   # Samples of the input and output data (from the former script)

@@ -10,8 +10,8 @@ gta_rawdata_iattc_catch_ll(data)
 \item{data}{The raw dataset: a data frame, or the path to the file.}
 }
 \value{
-The harmonized dataset (data frame), as written by the geoflow action
-(iattc/catch/ll/action_iattc_catch_ll.R).
+The harmonized dataset (data frame), as written by the geoflow action of the raw
+datasets (workflow/actions/harmonise_raw_dataset.R).
 }
 \description{
 This function transforms a dataset containing catch information into the CWP (Coordinating Working Party) format.

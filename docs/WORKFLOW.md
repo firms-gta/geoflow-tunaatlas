@@ -350,12 +350,12 @@ the workflows (`workflow/`) and the declarative configuration (`config/`):
 ```text
 R/                                              # business logic only
 ├── tunaatlas_scripts/
-│   ├── pre-harmonization/                      # one script per tRFMO dataset
+│   ├── pre-harmonization/                      # one folder per tRFMO dataset: harmonisation report and data sample
 │   └── tunaatlas_registers.R                   # geoflow dictionary registers
 
 workflow/                                       # R code that launches, no business logic
 ├── launchers/                                  # CLI, RStudio and {targets} launchers
-├── actions/                                    # geoflow custom actions
+├── actions/                                    # geoflow custom actions (harmonise_raw_dataset.R: the action of every raw dataset entity)
 ├── helpers/                                    # code sourced by several actions (process_and_aggregate_dataset.R: outputs and resources of an entity)
 ├── checks/                                     # checks of a complete run (georeferenced vs nominal catch), run by the launcher
 ├── postgis/                                    # database model creation and dataset loading (R)

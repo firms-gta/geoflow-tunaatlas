@@ -5,8 +5,8 @@
 #   * the JSON itself;
 #   * every file it names: entity CSVs, action scripts ("script": "../actions/..."),
 #     onstart/onend SQL;
-#   * every file named in those entity CSVs: generation scripts
-#     (action:...@./R/...R), code-list files (./data/..._code_lists.csv);
+#   * every file named in those entity CSVs: entity actions
+#     (action:...@./workflow/actions/...R), code-list files (./data/..._code_lists.csv);
 #     input data under data/GTA_2026/ only with include_data = TRUE (the
 #     outputs of other steps are linked explicitly in the pipeline instead);
 #   * every R file sourced by those scripts, including the

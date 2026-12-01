@@ -7,8 +7,9 @@
 gta_rawdata_report(dataset, raw_files, output_file = NULL)
 }
 \arguments{
-\item{dataset}{Folder of the dataset in R/tunaatlas_scripts/pre-harmonization,
-\verb{<tRFMO>/<catch|effort|nominal>/<dataset>}, e.g. \code{"wcpfc/catch/ps"}. The core
+\item{dataset}{Dataset, \verb{<tRFMO>/<catch|effort|nominal>/<dataset>} (option
+\code{action_option_dataset} of its entities), e.g. \code{"wcpfc/catch/ps"}; also
+its folder in R/tunaatlas_scripts/pre-harmonization. The core
 function is \verb{gta_rawdata_<tRFMO>_<type>_<dataset>()}, in
 \verb{R/rawdata_<tRFMO>_<type>_<dataset>.R}. A dataset already in the CWP
 format has the folder \verb{<tRFMO>/<type>/cwp_format} and the shared core

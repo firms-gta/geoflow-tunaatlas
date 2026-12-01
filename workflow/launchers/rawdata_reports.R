@@ -24,22 +24,13 @@ update_rawdata_reports <- function(job_dirs = NULL, render = TRUE, n_rows = 5) {
   }
   root <- "R/tunaatlas_scripts/pre-harmonization"
 
-  # Raw dataset entities: dataset folder (from the action path) and raw files
-  rows <- do.call(rbind, lapply(Sys.glob(here::here("config/entities/entities_raw_*.csv")), function(f) {
-    utils::read.csv(f, stringsAsFactors = FALSE, check.names = FALSE, encoding = "UTF-8")[, "Data", drop = FALSE]
-  }))
-  field <- function(data, key) {
-    m <- regmatches(data, regexpr(sprintf("%s:[^\n]*", key), data))
-    sub("_$", "", sub(sprintf("^%s:", key), "", m))
-  }
-  datasets <- unique(do.call(rbind, lapply(rows$Data, function(d) {
-    script <- sub("^[^@]*@\\./", "", field(d, "action"))
-    sources <- basename(strsplit(field(d, "source"), ",", fixed = TRUE)[[1]])
-    raw_files <- sources[!grepl("code_lists", sources)]
-    data.frame(dataset = gta_rawdata_report_dataset(script, raw_files),
-               raw_files = paste(raw_files, collapse = ","),
-               stringsAsFactors = FALSE)
-  })))
+  # Raw dataset entities: dataset (action_option_dataset) and raw files
+  raw <- gta_raw_datasets(here::here("config/entities"))
+  datasets <- unique(data.frame(
+    dataset = vapply(raw, `[[`, "", "dataset"),
+    raw_files = vapply(raw, function(r) paste(basename(r$files), collapse = ","), ""),
+    stringsAsFactors = FALSE, row.names = NULL
+  ))
   all_datasets <- datasets   # every entity, for the sample outputs
   # A dataset used by several entities: one report, from the first entity
   datasets <- datasets[!duplicated(datasets$dataset), ]

@@ -13,8 +13,8 @@
 #' @param data_wcpfc The WCPFC nominal catch dataset (file XLS_WCPFC_<date>.csv): a data frame,
 #'   or the path to the CSV file.
 #' @param data_wcpo The WCPO nominal catch dataset (file XLS_WCPO_<date>.csv), idem.
-#' @return The harmonized dataset (data frame), as written by the geoflow action
-#'   (wcpfc/nominal/all/action_wcpfc_nominal_all.R).
+#' @return The harmonized dataset (data frame), as written by the geoflow action of the raw
+#'   datasets (workflow/actions/harmonise_raw_dataset.R).
 #' @export
 gta_rawdata_wcpfc_nominal_all <- function(data_wcpfc, data_wcpo) {
 #----------------------------------------------------------------------------------------------------------------------------

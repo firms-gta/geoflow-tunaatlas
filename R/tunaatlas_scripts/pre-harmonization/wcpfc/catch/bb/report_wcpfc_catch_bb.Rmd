@@ -37,8 +37,8 @@ the requirements for data standardization and optionally including metadata if t
 @author Bastien Grasset, IRD \email{bastien.grasset@ird.fr}
 
 @param data The raw dataset: a data frame, or the path to the file.
-@return The harmonized dataset (data frame), as written by the geoflow action
-  (wcpfc/catch/bb/action_wcpfc_catch_bb.R).
+@return The harmonized dataset (data frame), as written by the geoflow action of the raw
+  datasets (workflow/actions/harmonise_raw_dataset.R).
 
 ```{r}
 # Packages the function uses unqualified, attached as in the workflow

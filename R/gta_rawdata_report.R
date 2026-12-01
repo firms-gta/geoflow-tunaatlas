@@ -6,8 +6,9 @@
 #' and saves the results. The code shown is the core function itself, so the
 #' report always matches what the workflow runs.
 #'
-#' @param dataset Folder of the dataset in R/tunaatlas_scripts/pre-harmonization,
-#'   `<tRFMO>/<catch|effort|nominal>/<dataset>`, e.g. `"wcpfc/catch/ps"`. The core
+#' @param dataset Dataset, `<tRFMO>/<catch|effort|nominal>/<dataset>` (option
+#'   `action_option_dataset` of its entities), e.g. `"wcpfc/catch/ps"`; also
+#'   its folder in R/tunaatlas_scripts/pre-harmonization. The core
 #'   function is `gta_rawdata_<tRFMO>_<type>_<dataset>()`, in
 #'   `R/rawdata_<tRFMO>_<type>_<dataset>.R`. A dataset already in the CWP
 #'   format has the folder `<tRFMO>/<type>/cwp_format` and the shared core
@@ -142,27 +143,4 @@ gta_rawdata_report <- function(dataset, raw_files, output_file = NULL) {
   while (length(rmd) > 0 && rmd[length(rmd)] == "") rmd <- rmd[-length(rmd)]
   writeLines(rmd, output_file, useBytes = TRUE)
   invisible(output_file)
-}
-
-#' Folder of the harmonisation report of a raw dataset
-#'
-#' A dataset with its own core function has its report in the folder of its
-#' action, `<tRFMO>/<type>/<dataset>`. The datasets already in the CWP format
-#' share one action (`cwp_format/`): each has its report in
-#' `<tRFMO>/<catch|nominal>/cwp_format`, the tRFMO being the prefix of the raw
-#' file name (e.g. `iccat_catch_all_1m_firms_level0_20260422.csv`).
-#'
-#' @param script_path Path of the geoflow action of the entity.
-#' @param raw_files Name(s) of the raw file(s) of the entity.
-#' @return The folder, relative to R/tunaatlas_scripts/pre-harmonization.
-#' @export
-gta_rawdata_report_dataset <- function(script_path, raw_files) {
-  root <- "R/tunaatlas_scripts/pre-harmonization/"
-  dataset <- sub(paste0("^.*", root), "", dirname(sub("^\\./", "", script_path)))
-  if (dataset == "cwp_format") {
-    raw <- basename(raw_files[1])
-    type <- if (grepl("nominal", raw)) "nominal" else "catch"
-    dataset <- paste(sub("_.*$", "", raw), type, "cwp_format", sep = "/")
-  }
-  dataset
 }

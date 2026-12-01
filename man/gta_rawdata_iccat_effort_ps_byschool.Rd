@@ -10,8 +10,8 @@ gta_rawdata_iccat_effort_ps_byschool(data)
 \item{data}{The raw dataset: a data frame, or the path to the file.}
 }
 \value{
-The harmonized dataset (data frame), as written by the geoflow action
-(iccat/effort/ps_byschool/action_iccat_effort_ps_byschool.R).
+The harmonized dataset (data frame), as written by the geoflow action of the raw
+datasets (workflow/actions/harmonise_raw_dataset.R).
 }
 \description{
 This function harmonizes the structure of ICCAT catch-and-effort datasets

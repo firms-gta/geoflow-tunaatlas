@@ -10,8 +10,8 @@ gta_rawdata_wcpfc_catch_bb(data)
 \item{data}{The raw dataset: a data frame, or the path to the file.}
 }
 \value{
-The harmonized dataset (data frame), as written by the geoflow action
-(wcpfc/catch/bb/action_wcpfc_catch_bb.R).
+The harmonized dataset (data frame), as written by the geoflow action of the raw
+datasets (workflow/actions/harmonise_raw_dataset.R).
 }
 \description{
 This function processes and harmonizes the structure of Western and Central Pacific Fisheries Commission (WCPFC)

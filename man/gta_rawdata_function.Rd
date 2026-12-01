@@ -7,8 +7,8 @@
 gta_rawdata_function(dataset)
 }
 \arguments{
-\item{dataset}{Dataset folder, e.g. "wcpfc/catch/ps" or
-"iotc/nominal/cwp_format" (see gta_raw_datasets()).}
+\item{dataset}{Dataset, \verb{<tRFMO>/<catch|effort|nominal>/<dataset>}, e.g.
+"wcpfc/catch/ps" or "iotc/nominal/cwp_format" (see gta_raw_datasets()).}
 }
 \value{
 The function gta_rawdata_\if{html}{\out{<tRFMO>}}\emph{\if{html}{\out{<type>}}}\if{html}{\out{<dataset>}}(), or

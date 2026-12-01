@@ -10,8 +10,8 @@ gta_rawdata_wcpfc_effort_driftnet(data)
 \item{data}{The raw dataset: a data frame, or the path to the file.}
 }
 \value{
-The harmonized dataset (data frame), as written by the geoflow action
-(wcpfc/effort/driftnet/action_wcpfc_effort_driftnet.R).
+The harmonized dataset (data frame), as written by the geoflow action of the raw
+datasets (workflow/actions/harmonise_raw_dataset.R).
 }
 \description{
 This function harmonizes the WCPFC Driftnet effort datasets,

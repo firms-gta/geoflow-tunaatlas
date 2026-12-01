@@ -33,7 +33,8 @@ source:./data/GTA_2026/EF_RAW.csv,./data/iotc_effort_code_lists.csv_
 sourceType:other_
 uploadSource:fact_tables.effort_
 uploadType:dbtable_
-action:action_iotc_effort_all.R@./R/tunaatlas_scripts/pre-harmonization/iotc/effort/all/action_iotc_effort_all.R_
+action:harmonise_raw_dataset[R harmonization script]@./workflow/actions/harmonise_raw_dataset.R_
+action_option_dataset:iotc/effort/all_
 action_option_source_authority_to_map:IOTC,ICCAT"
 effort_iccat_level0__noschool,"title:Monthly effort of tuna, tuna-like and shark species in the Atlantic Ocean (%temporal_extent:start% - %temporal_extent:end%) aggregated by statistical squares of 1° or 5° longitude and latitude (ICCAT level 0)","abstract:This dataset lists the monthly-spatially aggregated effort of tuna, tuna-like and shark species from the International Commission for the Conservation of Atlantic Tunas (ICCAT) from %temporal_extent:start% to %temporal_extent:end%. Species-specific effort are stratified by year, month, fishing gear, vessel flag reporting country and area (mainly 1° or statistical squares of 5° longitude and latitude). It corresponds to the effort part of the ICCAT catch-and-effort (task2) dataset.
 
@@ -80,7 +81,8 @@ source:./data/GTA_2026/t2ce_noSchool.csv,./data/iccat_effort_code_lists.csv_
 sourceType:other_
 uploadSource:fact_tables.effort_
 uploadType:dbtable_
-action:action_iccat_effort_noschool.R[R harmonization script]@./R/tunaatlas_scripts/pre-harmonization/iccat/effort/noschool/action_iccat_effort_noschool.R_
+action:harmonise_raw_dataset[R harmonization script]@./workflow/actions/harmonise_raw_dataset.R_
+action_option_dataset:iccat/effort/noschool_
 action_option_source_authority_to_map:IOTC,ICCAT"
 effort_iccat_level0__byschool,title:Monthly effort of tuna and tuna-like species in the Atlantic Ocean (%temporal_extent:start% - %temporal_extent:end%) by purse seiners aggregated by statistical squares of 1° longitude and latitude (ICCAT level 0),"abstract:This dataset lists the monthly-spatially aggregated effort of tropical tuna species from the International Commission for the Conservation of Atlantic Tunas (ICCAT) by purse seiners from %temporal_extent:start% to %temporal_extent:end%. Species-specific effort are stratified by year, month, fishing gear, vessel flag reporting country, fishing mode (i.e. type of school used) and area (statistical squares of 1° longitude and latitude). It corresponds to the effort part of the ICCAT catch-and-effort (task2) dataset.
 
@@ -103,7 +105,8 @@ source:./data/GTA_2026/t2ce_ETRO-PS1991-2024_bySchool_v1.xlsx,./data/iccat_effor
 sourceType:other_
 uploadSource:fact_tables.effort_
 uploadType:dbtable_
-action:action_iccat_effort_ps_byschool.R[R harmonization script]@./R/tunaatlas_scripts/pre-harmonization/iccat/effort/ps_byschool/action_iccat_effort_ps_byschool.R_
+action:harmonise_raw_dataset[R harmonization script]@./workflow/actions/harmonise_raw_dataset.R_
+action_option_dataset:iccat/effort/ps_byschool_
 action_option_source_authority_to_map:IOTC,ICCAT"
 effort_5deg_1m_ll_ccsbt_level0,title:Monthly effort of Southern Bluefin Tuna in the Southern hemisphere oceans (%temporal_extent:start% - %temporal_extent:end%) by longliners aggregated by statistical squares of 5° longitude and latitude (CCSBT level 0),"abstract:""This dataset lists the monthly-spatially aggregated effort of Southern Bluefin Tuna (SBT) from the Commission for the Conservation of Southern Bluefin Tuna (CCSBT) for the commercial longline fisheries from %temporal_extent:start% to %temporal_extent:end%. Species-specific effort are stratified by year, month, fishing gear, vessel flag reporting country and area (statistical squares of 5° longitude and latitude). It corresponds to the effort part of the CCSBT catch-and-effort (task2) dataset.
  
@@ -140,7 +143,8 @@ source:./data/GTA_2026/CEData_Longline.xlsx,./data/ccsbt_effort_code_lists.csv_
 sourceType:other_
 uploadSource:fact_tables.effort_
 uploadType:dbtable_
-action:action_ccsbt_effort_ll.R@./R/tunaatlas_scripts/pre-harmonization/ccsbt/effort/ll/action_ccsbt_effort_ll.R"
+action:harmonise_raw_dataset[R harmonization script]@./workflow/actions/harmonise_raw_dataset.R_
+action_option_dataset:ccsbt/effort/ll"
 effort_1deg_1m_ccsbt_level0__surface,title:Monthly effort of Southern Bluefin Tuna in the Southern hemisphere oceans (%temporal_extent:start% - %temporal_extent:end%) by surface fisheries gears aggregated by statistical squares of 1° longitude and latitude (CCSBT level 0),"abstract:""This dataset lists the monthly-spatially aggregated effort of Southern Bluefin Tuna (SBT) from the Commission for the Conservation of Southern Bluefin Tuna (CCSBT) for the commercial surface (purse seine, pole and line only) fisheries from %temporal_extent:start% to %temporal_extent:end%. Species-specific effort are stratified by year, month, fishing gear, vessel flag reporting country and area (statistical squares of 1° longitude and latitude). It corresponds to the effort part of the CCSBT catch-and-effort (task2) dataset.
  
 This dataset was downloaded on the CCSBT website. It was then restructured to be in line with the Tuna atlas database structure (columns normalization, names, etc.). However the content of data and the code lists were kept exactly as their are available in the source dataset.
@@ -177,7 +181,8 @@ source:./data/GTA_2026/CEData_Surface.xlsx,./data/ccsbt_effort_code_lists.csv_
 sourceType:other_
 uploadSource:fact_tables.effort_
 uploadType:dbtable_
-action:action_ccsbt_effort_surface.R@./R/tunaatlas_scripts/pre-harmonization/ccsbt/effort/surface/action_ccsbt_effort_surface.R"
+action:harmonise_raw_dataset[R harmonization script]@./workflow/actions/harmonise_raw_dataset.R_
+action_option_dataset:ccsbt/effort/surface"
 id:effort_5deg_1m_ll_iattc_level0__tuna_billfish,title:Monthly effort of tuna and tuna-like species in the East Pacific Ocean (%temporal_extent:start% - %temporal_extent:end%) by longliners aggregated by statistical squares of 5° longitude and latitude (IATTC level 0),"abstract:""This dataset lists the monthly-spatially aggregated effort of tuna and tuna-like species from the Commission for the Inter-American Tropical Tuna Commission (IATTC) by longliners from %temporal_extent:start% to %temporal_extent:end%. Species-specific effort are stratified by year, month, fishing gear, vessel flag reporting country and area (statistical squares of 5° longitude and latitude). It corresponds to the catch part of the IATTC catch-and-effort (task2) dataset.
  
 This dataset was downloaded on the IATTC website. It was then restructured to be in line with the Tuna atlas database structure (columns normalization, names, etc.). However the content of data and the code lists were kept exactly as their are available in the source dataset.
@@ -204,7 +209,8 @@ source:./data/GTA_2026/PublicLLTunaBillfishMt.csv,./data/iattc_effort_code_lists
 sourceType:other_
 uploadSource:fact_tables.effort_
 uploadType:dbtable_
-action:action_iattc_effort_ll.R[R harmonization script]@./R/tunaatlas_scripts/pre-harmonization/iattc/effort/ll/action_iattc_effort_ll.R_
+action:harmonise_raw_dataset[R harmonization script]@./workflow/actions/harmonise_raw_dataset.R_
+action_option_dataset:iattc/effort/ll_
 run:true"
 id:effort_5deg_1m_ll_iattc_level0__shark,title:Monthly effort of tuna and tuna-like species in the East Pacific Ocean (%temporal_extent:start% - %temporal_extent:end%) by longliners aggregated by statistical squares of 5° longitude and latitude (IATTC level 0),"abstract:""This dataset lists the monthly-spatially aggregated effort of tuna and tuna-like species from the Commission for the Inter-American Tropical Tuna Commission (IATTC) by longliners from %temporal_extent:start% to %temporal_extent:end%. Species-specific effort are stratified by year, month, fishing gear, vessel flag reporting country and area (statistical squares of 5° longitude and latitude). It corresponds to the catch part of the IATTC catch-and-effort (task2) dataset.
  
@@ -232,7 +238,8 @@ source:./data/GTA_2026/PublicLLSharkMt.csv,./data/iattc_effort_code_lists.csv_
 sourceType:other_
 uploadSource:fact_tables.effort_
 uploadType:dbtable_
-action:action_iattc_effort_ll.R[R harmonization script]@./R/tunaatlas_scripts/pre-harmonization/iattc/effort/ll/action_iattc_effort_ll.R_
+action:harmonise_raw_dataset[R harmonization script]@./workflow/actions/harmonise_raw_dataset.R_
+action_option_dataset:iattc/effort/ll_
 run:true"
 id:effort_1deg_1m_ps_iattc_level0__tuna_byflag,title:Monthly fishing effort targeting tunas in the East Pacific Ocean (%temporal_extent:start%-%temporal_extent:end%) by purse seiners aggregated by statistical squares of 1° longitude and latitude and by flag (IATTC level 0),"abstract:""This dataset lists the monthly-spatially aggregated fishing effort targeting tuna species from the Commission for the Inter-American Tropical Tuna Commission (IATTC) by purse seiners from %temporal_extent:start% - %temporal_extent:end%. Efforts are stratified by year, month, fishing gear, vessel flag reporting country, unit of effort and area (statistical squares of 1° longitude and latitude). It corresponds to the effort part of the IATTC catch-and-effort (task2) dataset.
 
@@ -267,7 +274,8 @@ source:./data/GTA_2026/PublicPSTunaFlag.csv,./data/iattc_effort_code_lists.csv_
 sourceType:other_
 uploadSource:fact_tables.effort_
 uploadType:dbtable_
-action:action_iattc_effort_ps_byflag.R[R harmonization script]@./R/tunaatlas_scripts/pre-harmonization/iattc/effort/ps_byflag/action_iattc_effort_ps_byflag.R_
+action:harmonise_raw_dataset[R harmonization script]@./workflow/actions/harmonise_raw_dataset.R_
+action_option_dataset:iattc/effort/ps_byflag_
 run:true"
 id:effort_1deg_1m_bb_iattc_level0__tuna_byflag,title:Monthly fishing effort targeting tunas in the East Pacific Ocean (%temporal_extent:start%-%temporal_extent:end%) by pole-and-liners aggregated by statistical squares of 1° longitude and latitude and by flag (IATTC level 0),"abstract:""This dataset lists the monthly-spatially aggregated fishing effort targeting tuna species from the Commission for the Inter-American Tropical Tuna Commission (IATTC) by pole-and-liners from %temporal_extent:start% - %temporal_extent:end%. Efforts are stratified by year, month, fishing gear, vessel flag reporting country, unit of effort and area (statistical squares of 1° longitude and latitude). It corresponds to the effort part of the IATTC catch-and-effort (task2) dataset.
 
@@ -302,7 +310,8 @@ source:./data/GTA_2026/PublicLPTunaFlag.csv,./data/iattc_effort_code_lists.csv_
 sourceType:other_
 uploadSource:fact_tables.effort_
 uploadType:dbtable_
-action:action_iattc_effort_bb_byflag.R[R harmonization script]@./R/tunaatlas_scripts/pre-harmonization/iattc/effort/bb_byflag/action_iattc_effort_bb_byflag.R_
+action:harmonise_raw_dataset[R harmonization script]@./workflow/actions/harmonise_raw_dataset.R_
+action_option_dataset:iattc/effort/bb_byflag_
 run:true"
 id:effort_1deg_1m_ps_iattc_level0__tuna_byschool,title:Monthly fishing effort targeting tunas in the East Pacific Ocean (%temporal_extent:start%-%temporal_extent:end%) by purse seiners aggregated by statistical squares of 1° longitude and latitude and by type of school (IATTC level 0),"abstract:""This dataset lists the monthly-spatially aggregated fishing effort targeting tuna species from the Commission for the Inter-American Tropical Tuna Commission (IATTC) by purse seiners from %temporal_extent:start% - %temporal_extent:end%. Efforts are stratified by year, month, fishing gear, type of school (fishing mode: sets on floating objects, on dolphins, on unassociated schools), unit of effort and area (statistical squares of 1° longitude and latitude). It corresponds to the effort part of the IATTC catch-and-effort (task2) dataset.
 
@@ -337,7 +346,8 @@ source:./data/GTA_2026/PublicPSTunaSetType.csv,./data/iattc_effort_code_lists.cs
 sourceType:other_
 uploadSource:fact_tables.effort_
 uploadType:dbtable_
-action:action_iattc_effort_ps_byschool.R[R harmonization script]@./R/tunaatlas_scripts/pre-harmonization/iattc/effort/ps_byschool/action_iattc_effort_ps_byschool.R_
+action:harmonise_raw_dataset[R harmonization script]@./workflow/actions/harmonise_raw_dataset.R_
+action_option_dataset:iattc/effort/ps_byschool_
 run:true"
 id:effort_1deg_1m_ps_iattc_level0__billfish_byflag,title:Monthly fishing effort targeting billfishes in the East Pacific Ocean (%temporal_extent:start%-%temporal_extent:end%) by purse seiners aggregated by statistical squares of 1° longitude and latitude and by flag (IATTC level 0),"abstract:""This dataset lists the monthly-spatially aggregated fishing effort targeting billfish species from the Commission for the Inter-American Tropical Tuna Commission (IATTC) by purse seiners from %temporal_extent:start% - %temporal_extent:end%. Efforts are stratified by year, month, fishing gear, vessel flag reporting country, unit of effort and area (statistical squares of 1° longitude and latitude). It corresponds to the effort part of the IATTC catch-and-effort (task2) dataset.
 
@@ -372,7 +382,8 @@ source:./data/GTA_2026/PublicPSBillfishFlag.csv,./data/iattc_effort_code_lists.c
 sourceType:other_
 uploadSource:fact_tables.effort_
 uploadType:dbtable_
-action:action_iattc_effort_ps_byflag.R[R harmonization script]@./R/tunaatlas_scripts/pre-harmonization/iattc/effort/ps_byflag/action_iattc_effort_ps_byflag.R_
+action:harmonise_raw_dataset[R harmonization script]@./workflow/actions/harmonise_raw_dataset.R_
+action_option_dataset:iattc/effort/ps_byflag_
 run:true"
 id:effort_1deg_1m_ps_iattc_level0__billfish_byschool,title:Monthly fishing effort targeting billfishes in the East Pacific Ocean (%temporal_extent:start%-%temporal_extent:end%) by purse seiners aggregated by statistical squares of 1° longitude and latitude and by type of school (IATTC level 0),"abstract:""This dataset lists the monthly-spatially aggregated fishing effort targeting billfish species from the Commission for the Inter-American Tropical Tuna Commission (IATTC) by purse seiners from %temporal_extent:start% - %temporal_extent:end%. Efforts are stratified by year, month, fishing gear, type of school (fishing mode: sets on floating objects, on dolphins, on unassociated schools), unit of effort and area (statistical squares of 1° longitude and latitude). It corresponds to the effort part of the IATTC catch-and-effort (task2) dataset.
 
@@ -407,7 +418,8 @@ source:./data/GTA_2026/PublicPSBillfishSetType.csv,./data/iattc_effort_code_list
 sourceType:other_
 uploadSource:fact_tables.effort_
 uploadType:dbtable_
-action:action_iattc_effort_ps_byschool.R[R harmonization script]@./R/tunaatlas_scripts/pre-harmonization/iattc/effort/ps_byschool/action_iattc_effort_ps_byschool.R_
+action:harmonise_raw_dataset[R harmonization script]@./workflow/actions/harmonise_raw_dataset.R_
+action_option_dataset:iattc/effort/ps_byschool_
 run:true"
 id:effort_1deg_1m_ps_iattc_level0__shark_byflag,title:Monthly fishing effort targeting sharks in the East Pacific Ocean (%temporal_extent:start%-%temporal_extent:end%) by purse seiners aggregated by statistical squares of 1° longitude and latitude and by flag (IATTC level 0),"abstract:""This dataset lists the monthly-spatially aggregated fishing effort targeting shark species from the Commission for the Inter-American Tropical Tuna Commission (IATTC) by purse seiners from %temporal_extent:start% - %temporal_extent:end%. Efforts are stratified by year, month, fishing gear, vessel flag reporting country, unit of effort and area (statistical squares of 1° longitude and latitude). It corresponds to the effort part of the IATTC catch-and-effort (task2) dataset.
 
@@ -442,7 +454,8 @@ source:./data/GTA_2026/PublicPSSharkFlag.csv,./data/iattc_effort_code_lists.csv_
 sourceType:other_
 uploadSource:fact_tables.effort_
 uploadType:dbtable_
-action:action_iattc_effort_ps_byflag.R[R harmonization script]@./R/tunaatlas_scripts/pre-harmonization/iattc/effort/ps_byflag/action_iattc_effort_ps_byflag.R_
+action:harmonise_raw_dataset[R harmonization script]@./workflow/actions/harmonise_raw_dataset.R_
+action_option_dataset:iattc/effort/ps_byflag_
 run:true"
 id:effort_1deg_1m_ps_iattc_level0__shark_byschool,title:Monthly fishing effort targeting sharks in the East Pacific Ocean (%temporal_extent:start%-%temporal_extent:end%) by purse seiners aggregated by statistical squares of 1° longitude and latitude and by type of school (IATTC level 0),"abstract:""This dataset lists the monthly-spatially aggregated fishing effort targeting shark species from the Commission for the Inter-American Tropical Tuna Commission (IATTC) by purse seiners from %temporal_extent:start% - %temporal_extent:end%. Efforts are stratified by year, month, fishing gear, type of school (fishing mode: sets on floating objects, on dolphins, on unassociated schools), unit of effort and area (statistical squares of 1° longitude and latitude). It corresponds to the effort part of the IATTC catch-and-effort (task2) dataset.
 
@@ -477,7 +490,8 @@ source:./data/GTA_2026/PublicPSSharkSetType.csv,./data/iattc_effort_code_lists.c
 sourceType:other_
 uploadSource:fact_tables.effort_
 uploadType:dbtable_
-action:action_iattc_effort_ps_byschool.R[R harmonization script]@./R/tunaatlas_scripts/pre-harmonization/iattc/effort/ps_byschool/action_iattc_effort_ps_byschool.R_
+action:harmonise_raw_dataset[R harmonization script]@./workflow/actions/harmonise_raw_dataset.R_
+action_option_dataset:iattc/effort/ps_byschool_
 run:true"
 effort_5deg_1m_ps_wcpfc_level0,title:Monthly effort of tuna and tuna-like species in the West Pacific Ocean (%temporal_extent:start% - %temporal_extent:end%) by purse seiners aggregated by statistical squares of 5° longitude and latitude (WCPFC level 0),"abstract:This dataset lists the monthly-spatially aggregated effort of tuna and tuna-like species from the Western and Central Pacific Fisheries Commission (WCPFC) by purse seiners from %temporal_extent:start% to %temporal_extent:end%. Species-specific effort are stratified by year, month, fishing mode (i.e. type of school used) and area (statistical squares of 5° longitude and latitude). It corresponds to the effort part of the WCPFC catch-and-effort (task2) dataset.
  
@@ -507,7 +521,8 @@ source:./data/GTA_2026/WCPFC_S_PUBLIC_BY_YY_MM.csv,./data/wcpfc_effort_code_list
 sourceType:other_
 uploadSource:fact_tables.effort_
 uploadType:dbtable_
-action:action_wcpfc_effort_ps.R@./R/tunaatlas_scripts/pre-harmonization/wcpfc/effort/ps/action_wcpfc_effort_ps.R"
+action:harmonise_raw_dataset[R harmonization script]@./workflow/actions/harmonise_raw_dataset.R_
+action_option_dataset:wcpfc/effort/ps"
 effort_5deg_1m_driftnet_wcpfc_level0,title:Monthly effort of tuna and tuna-like species in the West Pacific Ocean (%temporal_extent:start% - %temporal_extent:end%) by driftnets aggregated by statistical squares of 5° longitude and latitude (WCPFC level 0),"abstract:This dataset lists the monthly-spatially aggregated effort of Albacore from the Western and Central Pacific Fisheries Commission (WCPFC) by driftnets from %temporal_extent:start% to %temporal_extent:end%. Species-specific effort are stratified by year, month and area (statistical squares of 5° longitude and latitude). It corresponds to the effort part of the WCPFC catch-and-effort (task2) dataset.
  
 This dataset was downloaded on the WCPFC website. It was then restructured to be in line with the Tuna atlas database structure (columns normalization, names, etc.). However the content of data and the code lists were kept exactly as their are available in the source dataset.
@@ -536,7 +551,8 @@ source:./data/GTA_2026/WCPFC_G_PUBLIC_BY_YR_MON.csv,./data/wcpfc_effort_code_lis
 sourceType:other_
 uploadSource:fact_tables.effort_
 uploadType:dbtable_
-action:action_wcpfc_effort_driftnet.R@./R/tunaatlas_scripts/pre-harmonization/wcpfc/effort/driftnet/action_wcpfc_effort_driftnet.R"
+action:harmonise_raw_dataset[R harmonization script]@./workflow/actions/harmonise_raw_dataset.R_
+action_option_dataset:wcpfc/effort/driftnet"
 effort_5deg_1m_bb_wcpfc_level0,title:Monthly effort of tuna and tuna-like species in the West Pacific Ocean (%temporal_extent:start% - %temporal_extent:end%) by pole-and-liners aggregated by statistical squares of 5° longitude and latitude (WCPFC level 0),"abstract:This dataset lists the monthly-spatially aggregated effort of tuna and tuna-like species from the Western and Central Pacific Fisheries Commission (WCPFC) by pole-and-liners from %temporal_extent:start% to %temporal_extent:end%. Species-specific effort are stratified by year, month and area (statistical squares of 5° longitude and latitude). It corresponds to the effort part of the WCPFC catch-and-effort (task2) dataset.
  
 This dataset was downloaded on the WCPFC website. It was then restructured to be in line with the Tuna atlas database structure (columns normalization, names, etc.). However the content of data and the code lists were kept exactly as their are available in the source dataset.
@@ -564,7 +580,8 @@ source:./data/GTA_2026/WCPFC_P_PUBLIC_BY_YY_MM.csv,./data/wcpfc_effort_code_list
 sourceType:other_
 uploadSource:fact_tables.effort_
 uploadType:dbtable_
-action:action_wcpfc_effort_bb.R@./R/tunaatlas_scripts/pre-harmonization/wcpfc/effort/bb/action_wcpfc_effort_bb.R"
+action:harmonise_raw_dataset[R harmonization script]@./workflow/actions/harmonise_raw_dataset.R_
+action_option_dataset:wcpfc/effort/bb"
 effort_5deg_1m_ll_wcpfc_level0,title:Monthly effort of tuna and tuna-like species in the West Pacific Ocean (%temporal_extent:start% - %temporal_extent:end%) by longliners aggregated by statistical squares of 5° longitude and latitude (WCPFC level 0),"abstract:This dataset lists the monthly-spatially aggregated effort of tuna and tuna-like species from the Western and Central Pacific Fisheries Commission (WCPFC) by longliners from %temporal_extent:start% to %temporal_extent:end%. Species-specific effort are stratified by year, month and area (statistical squares of 5° longitude and latitude). It corresponds to the effort part of the WCPFC catch-and-effort (task2) dataset.
  
 This dataset was downloaded on the WCPFC website. It was then restructured to be in line with the Tuna atlas database structure (columns normalization, names, etc.). However the content of data and the code lists were kept exactly as their are available in the source dataset.
@@ -593,4 +610,5 @@ source:./data/GTA_2026/WCPFC_L_PUBLIC_BY_YY_MM_FLAG.csv,./data/wcpfc_effort_code
 sourceType:other_
 uploadSource:fact_tables.effort_
 uploadType:dbtable_
-action:action_wcpfc_effort_ll.R@./R/tunaatlas_scripts/pre-harmonization/wcpfc/effort/ll/action_wcpfc_effort_ll.R"
+action:harmonise_raw_dataset[R harmonization script]@./workflow/actions/harmonise_raw_dataset.R_
+action_option_dataset:wcpfc/effort/ll"

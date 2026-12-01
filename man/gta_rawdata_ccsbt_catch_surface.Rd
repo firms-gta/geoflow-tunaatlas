@@ -10,8 +10,8 @@ gta_rawdata_ccsbt_catch_surface(data)
 \item{data}{The raw dataset: a data frame, or the path to the file.}
 }
 \value{
-The harmonized dataset (data frame), as written by the geoflow action
-(ccsbt/catch/surface/action_ccsbt_catch_surface.R).
+The harmonized dataset (data frame), as written by the geoflow action of the raw
+datasets (workflow/actions/harmonise_raw_dataset.R).
 }
 \description{
 This function harmonizes the CCSBT Surface catch datasets,

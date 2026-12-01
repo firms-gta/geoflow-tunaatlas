@@ -6,9 +6,11 @@
 # on the committed sample data, outside geoflow, and compares what it writes
 # with the expected outputs in tests/expected/rawdata/<entity>/.
 #
-# The action gets a minimal stand-in for the geoflow entity: data$source,
+# The action (workflow/actions/harmonise_raw_dataset.R) gets a minimal
+# stand-in for the geoflow entity: identifiers, data$source,
 # getJobDataResource(), setTemporalExtent() and addResource(), the only parts
-# of the entity that the raw dataset actions use. Inputs come from
+# of the entity it uses, and for the geoflow action its option dataset
+# (action_option_dataset of the entity). Inputs come from
 # tests/sample_data (files of data/GTA_2026) and data/ (code lists).
 #
 # Usage, from the repository root:
@@ -60,6 +62,7 @@ read_entities <- function() {
     id = sub("^id:", "", sub("_\n.*$", "", sub("\n.*$", "", rows$Identifier))),
     sources = vapply(rows$Data, field, "", key = "source", USE.NAMES = FALSE),
     script = sub("^[^@]*@", "", vapply(rows$Data, field, "", key = "action", USE.NAMES = FALSE)),
+    dataset = vapply(rows$Data, field, "", key = "action_option_dataset", USE.NAMES = FALSE),
     stringsAsFactors = FALSE
   )
 }
@@ -86,6 +89,7 @@ run_entity <- function(e) {
   record <- new.env()
   record$resources <- list()
   entity <- list(
+    identifiers = list(id = e$id),
     data = list(source = as.list(basename(sources))),
     getJobDataResource = function(config, filename) file.path(workdir, filename),
     setTemporalExtent = function(x) record$extent <- x,
@@ -95,7 +99,7 @@ run_entity <- function(e) {
   owd <- setwd(workdir)
   on.exit(setwd(owd), add = TRUE)
   invisible(utils::capture.output(suppressMessages(suppressWarnings(
-    action_fun(action = NULL, entity = entity, config = NULL)
+    action_fun(action = list(options = list(dataset = e$dataset)), entity = entity, config = NULL)
   ))))
   # Outputs: the files the action wrote (not its inputs, as given)
   outputs <- setdiff(list.files(workdir), inputs)

@@ -19,7 +19,8 @@ output files \if{html}{\out{<id>}}.csv); each element is a list with \code{datas
 the order of the arguments of the core function).
 }
 \description{
-Reads the raw dataset entities (config/entities/entities_raw_\emph{.csv of the
-workflow) and returns, for each one, its dataset folder (which gives its
-core function gta_rawdata_}()) and its raw files.
+Reads the raw dataset entities (\code{config/entities/entities_raw_*.csv} of the
+workflow) and returns, for each one, its dataset (option
+\code{action_option_dataset} of the entity, which gives its core function
+\verb{gta_rawdata_*()}) and its raw files.
 }

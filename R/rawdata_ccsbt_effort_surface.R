@@ -17,8 +17,8 @@
 #'
 #'
 #' @param data The raw dataset: a data frame, or the path to the file.
-#' @return The harmonized dataset (data frame), as written by the geoflow action
-#'   (ccsbt/effort/surface/action_ccsbt_effort_surface.R).
+#' @return The harmonized dataset (data frame), as written by the geoflow action of the raw
+#'   datasets (workflow/actions/harmonise_raw_dataset.R).
 #' @export
 gta_rawdata_ccsbt_effort_surface <- function(data) {
   

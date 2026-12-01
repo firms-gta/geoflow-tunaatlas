@@ -41,8 +41,8 @@ date range and exports the harmonized data, metadata, and code lists as CSV file
 
 
 @param data The raw dataset: a data frame, or the path to the file.
-@return The harmonized dataset (data frame), as written by the geoflow action
-  (ccsbt/effort/surface/action_ccsbt_effort_surface.R).
+@return The harmonized dataset (data frame), as written by the geoflow action of the raw
+  datasets (workflow/actions/harmonise_raw_dataset.R).
 
 ```{r}
 # Packages the function uses unqualified, attached as in the workflow

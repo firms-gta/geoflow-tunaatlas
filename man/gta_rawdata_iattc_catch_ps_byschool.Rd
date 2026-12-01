@@ -10,8 +10,8 @@ gta_rawdata_iattc_catch_ps_byschool(data)
 \item{data}{The raw dataset: a data frame, or the path to the file.}
 }
 \value{
-The harmonized dataset (data frame), as written by the geoflow action
-(iattc/catch/ps_byschool/action_iattc_catch_ps_byschool.R).
+The harmonized dataset (data frame), as written by the geoflow action of the raw
+datasets (workflow/actions/harmonise_raw_dataset.R).
 }
 \description{
 Harmonizes the structure of IATTC PS (Purse Seine) catch datasets by type of school (set type). This function is designed

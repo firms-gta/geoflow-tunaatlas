@@ -10,8 +10,8 @@ gta_rawdata_ccsbt_effort_surface(data)
 \item{data}{The raw dataset: a data frame, or the path to the file.}
 }
 \value{
-The harmonized dataset (data frame), as written by the geoflow action
-(ccsbt/effort/surface/action_ccsbt_effort_surface.R).
+The harmonized dataset (data frame), as written by the geoflow action of the raw
+datasets (workflow/actions/harmonise_raw_dataset.R).
 }
 \description{
 Harmonizes the structure of CCSBT catch-and-effort datasets specifically for 'Surface' effort data.

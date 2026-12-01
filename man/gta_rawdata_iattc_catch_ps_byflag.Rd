@@ -10,8 +10,8 @@ gta_rawdata_iattc_catch_ps_byflag(data)
 \item{data}{The raw dataset: a data frame, or the path to the file.}
 }
 \value{
-The harmonized dataset (data frame), as written by the geoflow action
-(iattc/catch/ps_byflag/action_iattc_catch_ps_byflag.R).
+The harmonized dataset (data frame), as written by the geoflow action of the raw
+datasets (workflow/actions/harmonise_raw_dataset.R).
 }
 \description{
 Harmonizes the structure of IATTC PS (Purse Seine) catch datasets by flag. This function is designed
