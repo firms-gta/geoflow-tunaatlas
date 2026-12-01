@@ -26,6 +26,16 @@
 # also takes a branch name (e.g. master: its last archived run). Two archived
 # runs, e.g. dev and master, are compared without any run by compare_runs.yml.
 #
+# Run of another branch's code: image_tag picks the image, so the datasets are
+# produced by the code of that image (the summary and the reports by the code
+# of this commit), and label records the run under a branch name. Before a
+# merge of dev into master, from dev:
+#   gh workflow run reports.yml --ref dev -f image_tag=latest -f label=master -f checks=false
+# runs the code of master (image latest), archives the summary as a master run
+# (commit read from the image) and compares it with the last archived run (dev).
+# Without label, a run with image_tag archives nothing. Such a run never deploys
+# GitHub Pages.
+#
 # Checks: after level 2, the georeferenced catch is compared with the nominal
 # catch after each level 2 processing step (R/tunaatlas_scripts/checks, step
 # "reports" of the launcher); plots on the index page. Skipped with checks=false.
@@ -43,7 +53,11 @@ on:
   workflow_dispatch:
     inputs:
       image_tag:
-        description: "Leave empty: uses the image built and tested for this commit. Otherwise a tag of ghcr.io/firms-gta/gta-workflow (e.g. latest)"
+        description: "Leave empty: uses the image built and tested for this commit. Otherwise a tag of ghcr.io/firms-gta/gta-workflow (e.g. latest = master)"
+        required: false
+        default: ""
+      label:
+        description: "With image_tag: branch the run is recorded under (e.g. master), its summary is then archived as a run of that branch. Empty = not archived"
         required: false
         default: ""
       datasets_from_run:
@@ -76,11 +90,15 @@ env:
   # Raw data of the GTA (see docs/RUNNING.md)
   FROM_RUN: ${{ github.event.inputs.datasets_from_run }}
   COMPARE_WITH: ${{ github.event.inputs.compare_with }}
+  IMAGE_TAG: ${{ github.event.inputs.image_tag }}
+  LABEL: ${{ github.event.inputs.label }}
   # Empty on a tag push: checks run
   RUN_CHECKS: ${{ github.event.inputs.checks != 'false' }}
   SUMMARIES_RELEASE: run-summaries
-  # Runs whose summary is archived (reference of the next comparisons)
-  ARCHIVE_SUMMARY: ${{ github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/') }}
+  # Runs whose summary is archived (reference of the next comparisons): those
+  # of dev, master and the tags with their own image, and those with another
+  # image recorded under a label
+  ARCHIVE_SUMMARY: ${{ (github.event.inputs.image_tag == '' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/'))) || (github.event.inputs.image_tag != '' && github.event.inputs.label != '') }}
   GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   RAW_DATA_URL: https://zenodo.org/records/20834708/files/all_raw_data_GTA.zip?download=1
 
@@ -90,6 +108,20 @@ jobs:
     timeout-minutes: 355   # GitHub-hosted jobs stop at 6 h
     steps:
       - uses: actions/checkout@v4
+
+      - name: Check the inputs
+        run: |
+          if [[ -n "$LABEL" ]]; then
+            if [[ -z "$IMAGE_TAG" ]]; then
+              echo "::error::label is only used with image_tag (a run with the image of this commit is recorded under this branch)"; exit 1
+            fi
+            if [[ -n "$FROM_RUN" ]]; then
+              echo "::error::label cannot be used with datasets_from_run"; exit 1
+            fi
+            if [[ ! "$LABEL" =~ ^[A-Za-z0-9._/-]+$ ]]; then
+              echo "::error::label must be a branch or tag name"; exit 1
+            fi
+          fi
 
       - name: Free disk space and add swap
         if: env.FROM_RUN == ''
@@ -116,8 +148,6 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Pull the workflow image
-        env:
-          IMAGE_TAG: ${{ github.event.inputs.image_tag }}
         run: |
           REPO=ghcr.io/firms-gta/gta-workflow
           if [[ -n "$IMAGE_TAG" ]]; then
@@ -128,6 +158,10 @@ jobs:
           for t in "${CANDIDATES[@]}"; do
             if docker pull "$REPO:$t"; then
               echo "IMAGE=$REPO:$t" >> "$GITHUB_ENV"
+              # Commit the image was built from (label set by test_whole_compose.yml)
+              rev=$(docker image inspect --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}' "$REPO:$t" 2>/dev/null || true)
+              echo "Image $REPO:$t built from commit ${rev:-unknown}"
+              echo "IMAGE_REVISION=$rev" >> "$GITHUB_ENV"
               exit 0
             fi
           done
@@ -364,6 +398,16 @@ jobs:
             SRC_DATE=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$FROM_RUN" --jq .created_at)
             SRC_BRANCH=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$FROM_RUN" --jq .head_branch)
             SRC_RUN=$FROM_RUN
+          elif [[ -n "$IMAGE_TAG" ]]; then
+            # Datasets produced by the code of the image, not of this commit
+            if [[ ! "$IMAGE_REVISION" =~ ^[0-9a-f]{40}$ ]]; then
+              if [[ -n "$LABEL" ]]; then
+                echo "::error::Image $IMAGE has no commit label (org.opencontainers.image.revision): cannot be recorded as a run of $LABEL"; exit 1
+              fi
+              IMAGE_REVISION=$GITHUB_SHA
+            fi
+            SRC_SHA=$IMAGE_REVISION; SRC_DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+            SRC_BRANCH=${LABEL:-image $IMAGE_TAG}; SRC_RUN=$GITHUB_RUN_ID
           else
             SRC_SHA=$GITHUB_SHA; SRC_DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ)
             SRC_BRANCH=$GITHUB_REF_NAME; SRC_RUN=$GITHUB_RUN_ID
@@ -544,11 +588,12 @@ jobs:
   # tags (Settings > Environments > github-pages). If it refuses, only this job
   # fails; the run, the reports (artifact "github-pages") and the datasets are
   # kept.
-  # Only dev, master and the tags publish the pages: a run of another branch
-  # (e.g. to check its differences before a merge) leaves them as they are.
+  # Only dev, master and the tags publish the pages, with their own image: a
+  # run of another branch or with another image (e.g. to check differences
+  # before a merge) leaves them as they are.
   deploy:
     needs: full-run-and-reports
-    if: github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/')
+    if: github.event.inputs.image_tag == '' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/'))
     runs-on: ubuntu-24.04
     environment:
       name: github-pages
