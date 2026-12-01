@@ -116,8 +116,7 @@ All raw entities run the same geoflow action,
 geoflow-tunaatlas/
 ├── gta.sh               # the four commands above
 ├── DESCRIPTION, NAMESPACE, R/*.R, man/   # the gta R package (business logic)
-├── R/tunaatlas_scripts/ # bootstrap of the raw data and remaining one-off scripts (outside the package)
-├── workflow/            # geoflow side: launchers, actions and their helpers, checks, PostGIS, NetCDF
+├── workflow/            # geoflow side: launchers, actions and their helpers, checks, registers, setup, PostGIS, NetCDF
 ├── config/              # declarative only: geoflow JSON, entity tables, SQL
 ├── tests/               # testthat tests (tests/testthat), control and sample data
 ├── data/                # static reference data

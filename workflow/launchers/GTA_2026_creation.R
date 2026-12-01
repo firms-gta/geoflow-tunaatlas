@@ -649,7 +649,7 @@ run_gta_workflow <- function(steps_to_run = c("rawdata"),
     gta.bootstrap_restore_renv = bootstrap_restore_renv
   )
   
-  source("R/tunaatlas_scripts/pre-harmonization/bootstrap_preharmo.R")
+  source("workflow/setup/bootstrap_preharmo.R")
   
   library(renv)
   

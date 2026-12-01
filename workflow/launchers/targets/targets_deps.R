@@ -97,7 +97,7 @@ gta_launcher_deps <- function(root = ".") {
     "workflow/launchers/GTA_2026_creation.R",
     "workflow/launchers/workflow_helpers.R",
     "workflow/launchers/zenodo_helpers.R",
-    "R/tunaatlas_scripts/pre-harmonization/bootstrap_preharmo.R",
+    "workflow/setup/bootstrap_preharmo.R",
     "workflow/launchers/rename_job_folder.R",
     "workflow/launchers/running_time_of_workflow.R",
     "workflow/launchers/targets/targets_deps.R",

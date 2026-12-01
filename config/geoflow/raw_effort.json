@@ -45,7 +45,7 @@
   "actions": [
     {
       "id": "Tidying_and_mapping_data",
-      "script": "../../R/tunaatlas_scripts/pre-harmonization/Tidying_and_mapping_data.R",
+      "script": "../../workflow/actions/tidy_raw_dataset.R",
       "run": true,
       "options": {
         "recap_each_step": true

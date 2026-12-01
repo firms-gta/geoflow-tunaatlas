@@ -348,10 +348,7 @@ The repository separates the business logic (`R/`), the code that launches
 the workflows (`workflow/`) and the declarative configuration (`config/`):
 
 ```text
-R/                                              # business logic only
-├── tunaatlas_scripts/
-│   ├── pre-harmonization/                      # bootstrap of the raw data and remaining one-off scripts
-│   └── tunaatlas_registers.R                   # geoflow dictionary registers
+R/                                              # business logic only: the gta package (flat R/*.R)
 
 workflow/                                       # R code that launches, no business logic
 ├── launchers/                                  # CLI, RStudio and {targets} launchers
@@ -360,7 +357,9 @@ workflow/                                       # R code that launches, no busin
 ├── checks/                                     # checks of a complete run (georeferenced vs nominal catch), run by the launcher
 ├── postgis/                                    # database model creation and dataset loading (R)
 ├── netcdf/                                     # NetCDF creation (CWP grid -> raster mapping and launchers)
-└── setup/fetch_fdi.sh                          # FDI code lists and mappings at the commits of config/fdi_versions.conf (image build and local copy)
+├── registers/tunaatlas_registers.R             # registers of the geoflow dictionary (data/geoflow_tuna_dictionary.csv)
+└── setup/                                      # fetch_fdi.sh: FDI code lists and mappings at the commits of config/fdi_versions.conf (image build and local copy);
+                                                # bootstrap_preharmo.R: copy of the raw data from the Blue-Cloud cache to data/GTA_2026
 
 config/                                         # declarative configuration only
 ├── geoflow/                                    # geoflow JSON configurations

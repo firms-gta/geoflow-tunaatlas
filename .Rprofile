@@ -33,7 +33,7 @@ if (dir.exists(data_dir)) {
   To integrate the dataset properly into the project structure,
   please run:
 
-      source('R/tunaatlas_scripts/pre-harmonization/bootstrap_preharmo.R')
+      source('workflow/setup/bootstrap_preharmo.R')
 
   This will:
     • Verify the data structure
@@ -57,7 +57,7 @@ if (dir.exists(data_dir)) {
 
     After logging in, run:
 
-        source('R/tunaatlas_scripts/pre-harmonization/bootstrap_preharmo.R')
+        source('workflow/setup/bootstrap_preharmo.R')
 
   OPTION 2 — Manual setup:
 

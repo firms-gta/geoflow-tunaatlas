@@ -19,15 +19,15 @@
 # Typical usage
 # -------------
 # Interactive:
-#   source("R/tunaatlas_scripts/pre-harmonization/bootstrap_preharmo.R")
+#   source("workflow/setup/bootstrap_preharmo.R")
 #
 # Docker / non-interactive, no cache copy:
 #   options(gta.copy_cache = FALSE)
-#   source("R/tunaatlas_scripts/pre-harmonization/bootstrap_preharmo.R")
+#   source("workflow/setup/bootstrap_preharmo.R")
 #
 # Docker / non-interactive, forced cache copy:
 #   options(gta.copy_cache = TRUE, gta.force_overwrite = TRUE)
-#   source("R/tunaatlas_scripts/pre-harmonization/bootstrap_preharmo.R")
+#   source("workflow/setup/bootstrap_preharmo.R")
 #
 # =============================================================================
 
