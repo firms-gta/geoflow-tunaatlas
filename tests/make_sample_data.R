@@ -1,5 +1,5 @@
 # tests/make_sample_data.R
-# Usage : Rscript tests/make_sample_data.R [n_lignes]
+# Usage: Rscript tests/make_sample_data.R [n_rows]
 args <- commandArgs(trailingOnly = TRUE)
 n    <- if (length(args)) as.integer(args[1]) else 20 
 
@@ -38,6 +38,9 @@ head_file <- function(f, out) {
   }
 }
 files <- list.files(src, recursive = FALSE, full.names = TRUE)
+# Metadata of the workflow, versioned in full in data/: a sample of them is
+# useless (and sampling lines cuts their rows written on several lines)
+files <- files[!basename(files) %in% c("geoflow_tuna_dictionary.csv", "geoflow_tuna_contacts.csv")]
 for (f in files) {
   out <- file.path(dst, basename(f))
   if (dir.exists(f)) {
@@ -48,5 +51,5 @@ for (f in files) {
     head_file(f, out)
   }
 }
-message("Taille totale : ",
+message("Total size: ",
         round(sum(file.size(list.files(dst, recursive = TRUE, full.names = TRUE))) / 1e6, 2), " Mo")

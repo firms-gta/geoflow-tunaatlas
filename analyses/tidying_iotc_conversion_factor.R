@@ -1,3 +1,14 @@
+# IOTC conversion factors (number of fish to tonnes), from the IOTC average
+# weights (AVG_WEIGHT by gear, species, fishing ground and month): geoflow
+# action written in 2023 that wrote <file>_harmonized.csv, i.e. the former
+# conversion_factors_IOTC.csv. Its codes were then mapped to the CWP code
+# lists (map_codelists(), source_authority_to_map = "IOTC") into
+# IOTC_conv_fact_mapped.csv, the file the level 1 reads since November 2023
+# (gta_level1(), option unit_conversion_iotc_file; in the raw data archive).
+# Not run by the workflow: to rerun when IOTC gives new average weights (the
+# current IOTC_conv_fact_mapped.csv stops in 2020). Needs dplyr and readr
+# attached.
+
 #' Tidy and Convert IOTC Data with Conversion Factors
 #'
 #' This function takes initial IOTC (Indian Ocean Tuna Commission) data, reads it into a dataframe, 
@@ -81,7 +92,7 @@ tidying_iotc_conversion_factor <- function(action, entity, config){
   # output in same folder as path_to_raw_dataset 
   output_name_dataset   <- file.path(dirname(path_to_raw_dataset), paste0(base1, "_harmonized.csv"))
   
-  write.csv(catches, output_name_dataset, row.names = FALSE)
+  write.csv(iotc_data_final, output_name_dataset, row.names = FALSE)
   
   #----------------------------------------------------------------------------------------------------------------------------
   # entity$addResource("source", output_name_dataset)
