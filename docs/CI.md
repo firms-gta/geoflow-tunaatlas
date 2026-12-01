@@ -83,6 +83,21 @@ gh workflow run test_whole_compose.yml --ref feature/no-ref/my-branch \
 
 The comparison is then in the artifact of the run of `reports.yml`.
 
+To run the code of another branch, use its image: `image_tag` picks it and
+`label` records the run as a run of that branch. Before merging `dev` into
+`master`, when `master` has no archived run yet, from `dev`:
+
+```bash
+gh workflow run reports.yml --ref dev -f image_tag=latest -f label=master -f checks=false
+```
+
+The datasets are produced by the code of `master` (image `latest`), the
+summary is archived as a run of `master` (commit read from the label
+`org.opencontainers.image.revision` of the image) and compared with the last
+archived run, the one of `dev`. The checks are skipped: the `reports` step of
+older images does not have the options they need. Such a run does not deploy
+GitHub Pages; without `label` it archives nothing.
+
 To compare two runs already archived, e.g. `dev` with `master` before a
 release, without running anything (a few minutes):
 
