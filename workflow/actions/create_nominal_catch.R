@@ -20,7 +20,7 @@
 #' geoflow action of the global nominal catch entity: reads the action
 #' options, finds the nominal catch files of the entity, runs the core function
 #' gta_nominal_catch() (R/nominal_catch.R), then writes the outputs and
-#' declares the resources (process_and_aggregate_dataset()).
+#' declares the resources (write_entity_outputs(), workflow/helpers).
 #'
 #' @param action The geoflow action (its options).
 #' @param entity The geoflow entity.
@@ -66,10 +66,8 @@ function(action, entity, config){
                                        recap_each_step = recap_each_step)
   }
   #final step
-  source(here::here("workflow/helpers/process_and_aggregate_dataset.R"))
-  process_and_aggregate_dataset(nominal_catch, entity, config, opts, 
-                                columns_to_keep = c("source_authority", "species", "gear_type", "fishing_fleet", "fishing_mode", "time_start", "time_end", "year", "month", "quarter", "geographic_identifier", "measurement_unit", "measurement_value", 
-                                                    "measurement", "measurement_type", "measurement_processing_level"))
+  source(here::here("workflow/helpers/write_entity_outputs.R"))
+  write_entity_outputs(nominal_catch, entity, config, opts)
   
   #### END
   log_info("End: Your tuna atlas dataset has been created!")

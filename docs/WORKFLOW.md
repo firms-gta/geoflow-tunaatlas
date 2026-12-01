@@ -356,7 +356,7 @@ R/                                              # business logic only
 workflow/                                       # R code that launches, no business logic
 ├── launchers/                                  # CLI, RStudio and {targets} launchers
 ├── actions/                                    # geoflow custom actions (harmonise_raw_dataset.R: the action of every raw dataset entity)
-├── helpers/                                    # code sourced by several actions (process_and_aggregate_dataset.R: outputs and resources of an entity)
+├── helpers/                                    # code sourced by several actions (write_entity_outputs.R: outputs and resources of an entity)
 ├── checks/                                     # checks of a complete run (georeferenced vs nominal catch), run by the launcher
 ├── postgis/                                    # database model creation and dataset loading (R)
 ├── netcdf/                                     # NetCDF creation (CWP grid -> raster mapping and launchers)
