@@ -84,7 +84,14 @@ gta_config_deps <- function(config_file, root = ".", include_data = FALSE,
   sort(file.path(root, seen))
 }
 
-# Launcher code shared by every step.
+# Code shared by every step: the launcher code, and the gta package.
+#
+# The business logic is in the gta package (flat R/*.R files), loaded whole by
+# pkgload::load_all() in workflow_helpers.R. No script source()s these files,
+# so gta_config_deps() never finds them: they are listed here, all of them,
+# for every step, as any step may call any package function. DESCRIPTION and
+# NAMESPACE (imports, exports) and renv.lock (versions of the R packages) are
+# tracked for the same reason. A change in any of them re-runs every step.
 gta_launcher_deps <- function(root = ".") {
   f <- c(
     "workflow/launchers/GTA_2026_creation.R",
@@ -94,7 +101,16 @@ gta_launcher_deps <- function(root = ".") {
     "workflow/launchers/rename_job_folder.R",
     "workflow/launchers/running_time_of_workflow.R",
     "workflow/launchers/targets/targets_deps.R",
-    ".env"
+    ".env",
+    gta_package_files(root)
   )
   file.path(root, f[file.exists(file.path(root, f))])
+}
+
+# Files of the gta package loaded by pkgload::load_all(): DESCRIPTION,
+# NAMESPACE, the flat R/*.R files (not the subfolders of R/, which are scripts
+# outside the package, tracked through gta_config_deps()), and renv.lock.
+gta_package_files <- function(root = ".") {
+  c("DESCRIPTION", "NAMESPACE", "renv.lock",
+    file.path("R", sort(list.files(file.path(root, "R"), pattern = "\\.[Rr]$"))))
 }

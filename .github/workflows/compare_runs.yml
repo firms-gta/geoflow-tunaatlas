@@ -1,0 +1,139 @@
+# Compares two complete runs already archived, without running anything:
+# e.g. the last run of dev with the last run of master, before merging dev.
+#
+# Each run is given by a summary of the release "run-summaries" (e.g.
+# summary_20261123_324c380) or by a branch or tag (e.g. dev, master, v2026.1:
+# its last archived run). Summaries are archived by reports.yml for the runs
+# of dev, master and the tags.
+#
+# Output: the comparison (docs/reports/run_comparison.Rmd) as the artifact
+# "run-comparison", and its short version on the page of the run. A few
+# minutes: only the summaries (a few MB) are downloaded.
+#
+#   gh workflow run compare_runs.yml -f new=dev -f previous=master
+name: Compare two runs
+
+on:
+  workflow_dispatch:
+    inputs:
+      new:
+        description: "Run to check: summary name, or branch or tag (its last archived run)"
+        required: true
+        default: dev
+      previous:
+        description: "Reference run: summary name, or branch or tag (its last archived run)"
+        required: true
+        default: master
+      image_tag:
+        description: "Tag of ghcr.io/firms-gta/gta-workflow used to render the report (the code of R/ and docs/reports comes from this commit)"
+        required: false
+        default: latest
+
+permissions:
+  contents: read
+  packages: read
+
+env:
+  PROJECT_DIR: /home/rstudio/geoflow-tunaatlas
+  SUMMARIES_RELEASE: run-summaries
+  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Find the two summaries
+        env:
+          NEW_REF: ${{ github.event.inputs.new }}
+          PREV_REF: ${{ github.event.inputs.previous }}
+        run: |
+          set -euo pipefail
+          NEW=$(.github/scripts/find_run_summary.sh "$NEW_REF")
+          PREV=$(.github/scripts/find_run_summary.sh "$PREV_REF")
+          for x in "new=$NEW_REF:$NEW" "previous=$PREV_REF:$PREV"; do
+            if [[ -z "${x##*:}" ]]; then
+              echo "::error::No archived summary for ${x%:*} (neither a summary name nor a branch or tag with an archived run)"
+              exit 1
+            fi
+          done
+          if [[ "$NEW" == "$PREV" ]]; then
+            echo "::warning::Both are the same summary: $NEW"
+          fi
+          echo "new: $NEW_REF -> $NEW, previous: $PREV_REF -> $PREV"
+          mkdir -p summaries site && chmod 777 site
+          gh release download "$SUMMARIES_RELEASE" --dir summaries --pattern "$NEW.*" --clobber
+          gh release download "$SUMMARIES_RELEASE" --dir summaries --pattern "$PREV.*" --clobber
+          ls -la summaries
+          { echo "NEW=$NEW"; echo "PREV=$PREV"; } >> "$GITHUB_ENV"
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Compare
+        env:
+          IMAGE: ghcr.io/firms-gta/gta-workflow:${{ github.event.inputs.image_tag }}
+          NEW_LABEL: ${{ github.event.inputs.new }}
+          PREV_LABEL: ${{ github.event.inputs.previous }}
+        run: |
+          set -euo pipefail
+          info() {   # short description of a summary, from its .json
+            python3 -c 'import json,sys; m=json.load(open(sys.argv[1])); print("commit %s, run %s, %s, branch %s" % (m["commit"][:7], m["run"], m["date"][:10], m["branch"]))' "$1" 2>/dev/null || echo "$2"
+          }
+          export PREV_INFO="$(info "summaries/$PREV.json" "$PREV")"
+          export NEW_INFO="$(info "summaries/$NEW.json" "$NEW")"
+          docker run --rm --user root \
+            -v "$PWD/R":"$PROJECT_DIR/R":ro \
+            -v "$PWD/DESCRIPTION":"$PROJECT_DIR/DESCRIPTION":ro \
+            -v "$PWD/NAMESPACE":"$PROJECT_DIR/NAMESPACE":ro \
+            -v "$PWD/docs/reports":"$PROJECT_DIR/docs/reports" \
+            -v "$PWD/summaries":/summaries:ro \
+            -v "$PWD/site":/site \
+            -e PREV="/summaries/$PREV.csv.gz" -e NEW="/summaries/$NEW.csv.gz" \
+            -e PREV_INFO -e NEW_INFO -e PREV_LABEL -e NEW_LABEL \
+            -w "$PROJECT_DIR" "$IMAGE" \
+            bash -c '
+              set -e
+              command -v pandoc >/dev/null || { apt-get update -qq && apt-get install -y -qq --no-install-recommends pandoc >/dev/null; }
+              Rscript -e "
+                rmarkdown::render(\"docs/reports/run_comparison.Rmd\", output_dir = \"/site\",
+                                  intermediates_dir = tempdir(), envir = new.env(),
+                                  params = list(previous = Sys.getenv(\"PREV\"), new = Sys.getenv(\"NEW\"),
+                                                previous_label = Sys.getenv(\"PREV_LABEL\"),
+                                                new_label = Sys.getenv(\"NEW_LABEL\"),
+                                                previous_info = Sys.getenv(\"PREV_INFO\"),
+                                                new_info = Sys.getenv(\"NEW_INFO\"),
+                                                markdown_file = \"/site/run_comparison_summary.md\"))
+              "
+            '
+
+      - name: Keep the comparison
+        uses: actions/upload-artifact@v4
+        with:
+          name: run-comparison
+          path: site/run_comparison.html
+          retention-days: 90
+
+      - name: Comparison on the run page
+        if: always()
+        env:
+          NEW_LABEL: ${{ github.event.inputs.new }}
+          PREV_LABEL: ${{ github.event.inputs.previous }}
+        run: |
+          {
+            echo "## ${NEW_LABEL} (${NEW:-?}) compared with ${PREV_LABEL} (${PREV:-?})"
+            echo
+            if [[ -f site/run_comparison_summary.md ]]; then
+              cat site/run_comparison_summary.md
+              echo
+              echo "Full report with the plots: artifact \`run-comparison\` of [this run](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID})."
+            else
+              echo ":x: The comparison failed: see the step \"Compare\"."
+            fi
+          } | tee -a "$GITHUB_STEP_SUMMARY"

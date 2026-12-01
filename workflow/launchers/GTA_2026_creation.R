@@ -923,59 +923,77 @@ run_gta_workflow <- function(steps_to_run = c("rawdata"),
       "reports / level2"
     )
     
-    source(here::here("R/tunaatlas_scripts/checks/plot_diffs_from_nominal_files.R"))
-    
-    comparisons <- c(
-      "sums_species.csv" = here::here(
-        paste0(
-          tunaatlas_nominal_path,
-          "/entities/global_nominal_catch_firms_level0_2026/Markdown/Filtering_SBF_data/sums_species.csv"
-        )
-      ),
-      "sums_source_auth.csv" = here::here(
-        paste0(
-          tunaatlas_nominal_path,
-          "/entities/global_nominal_catch_firms_level0_2026/Markdown/Filtering_SBF_data/sums_source_auth.csv"
-        )
-      ),
-      "sums.csv" = here::here(
-        paste0(
-          tunaatlas_nominal_path,
-          "/entities/global_nominal_catch_firms_level0_2026/Markdown/Filtering_SBF_data/sums.csv"
+    # Outputs in GTA_REPORTS_DIR (default data/). GTA_REPORTS_USE_CACHE=false
+    # writes no cache next to the step snapshots (CI: limited disk). Each
+    # check runs on its own: one failing does not stop the other.
+    reports_dir <- Sys.getenv("GTA_REPORTS_DIR", "data")
+    reports_use_cache <- !identical(tolower(Sys.getenv("GTA_REPORTS_USE_CACHE", "true")), "false")
+    dir.create(reports_dir, recursive = TRUE, showWarnings = FALSE)
+    report_failures <- character(0)
+
+    # Entity directories of a job (one per entity of its configuration)
+    job_entities <- function(job_path) {
+      if (!grepl("^(/|~)", job_path)) job_path <- here::here(job_path)
+      list.dirs(file.path(job_path, "entities"), recursive = FALSE, full.names = TRUE)
+    }
+
+    # 1. Totals of the nominal catch (after its SBF filter) compared with the
+    # totals of each level 2 processing step
+    done <- tryCatch({
+      source(here::here("R/tunaatlas_scripts/checks/plot_diffs_from_nominal_files.R"))
+      nominal_sums <- file.path(job_entities(tunaatlas_nominal_path)[1],
+                                "Markdown/Filtering_SBF_data")
+      comparisons <- c(
+        "sums_species.csv" = file.path(nominal_sums, "sums_species.csv"),
+        "sums_source_auth.csv" = file.path(nominal_sums, "sums_source_auth.csv"),
+        "sums.csv" = file.path(nominal_sums, "sums.csv")
+      )
+      res <- plot_diffs_from_nominal_files(
+        main_dir = file.path(job_entities(tunaatlas_level2_catch_path)[1], "Markdown"),
+        comparison_files = comparisons,
+        value_col = "sum_t",
+        filter_list = list(
+          sums_species = c("YFT", "SKJ", "BET", "SWO", "ALB", "SBF"),
+          sums_source_auth = NULL,
+          sums = NULL
         )
       )
-    )
-    
-    res <- plot_diffs_from_nominal_files(
-      main_dir = paste0(
-        tunaatlas_level2_catch_path,
-        "/entities/global_catch_ird_level2_1950_2024/Markdown"
-      ),
-      comparison_files = comparisons,
-      value_col = "sum_t",
-      filter_list = list(
-        sums_species = c("YFT", "SKJ", "BET", "SWO", "ALB", "SBF"),
-        sums_source_auth = NULL,
-        sums = NULL
+      ggplot2::ggsave(
+        filename = file.path(reports_dir, "plot_diffs_from_nominal.png"),
+        plot = res$diff_plots$sums,
+        width = 16,
+        height = 12,
+        dpi = 150
       )
-    )
-    
-    ggplot2::ggsave(
-      filename = file.path("data", "plot_georef_vs_nominal_evolution.png"),
-      plot = res$diff_plots$sums,
-      width = 16,
-      height = 12,
-      dpi = 300
-    )
-    
-    source(here::here("R/tunaatlas_scripts/checks/check_georef_vs_nominal_entity.R"))
-    
-    level2_entity_paths <- list(
-      paste0(tunaatlas_level2_catch_path, "/entities/global_catch_ird_level2_1950_2024")
-    )
-    
-    results <- lapply(level2_entity_paths, run_analysis)
-    saveRDS(results, "data/check_georef_vs_nominal_entity.rds")
+      TRUE
+    }, error = function(e) {
+      message("Report 'differences with the nominal totals' failed: ", conditionMessage(e))
+      FALSE
+    })
+    if (!done) report_failures <- c(report_failures, "plot_diffs_from_nominal_files")
+
+    # 2. Share of the strata where georeferenced catch > nominal catch, after
+    # each level 2 processing step, for every level 2 entity
+    done <- tryCatch({
+      source(here::here("R/tunaatlas_scripts/checks/check_georef_vs_nominal_entity.R"))
+      for (entity_dir in job_entities(tunaatlas_level2_catch_path)) {
+        res <- run_analysis(entity_dir, use_cache = reports_use_cache)
+        out <- file.path(reports_dir, paste0("check_georef_vs_nominal_", basename(entity_dir)))
+        saveRDS(res, paste0(out, ".rds"))
+        file.copy(file.path(entity_dir, "georef_sup_nom_analysis",
+                            "plot_georef_vs_nominal_evolution.png"),
+                  paste0(out, ".png"), overwrite = TRUE)
+      }
+      TRUE
+    }, error = function(e) {
+      message("Report 'georeferenced vs nominal catch' failed: ", conditionMessage(e))
+      FALSE
+    })
+    if (!done) report_failures <- c(report_failures, "check_georef_vs_nominal_entity")
+
+    if (length(report_failures) > 0) {
+      stop("Reports failed: ", paste(report_failures, collapse = ", "), call. = FALSE)
+    }
   }
   
 

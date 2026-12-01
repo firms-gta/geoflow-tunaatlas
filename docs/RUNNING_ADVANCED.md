@@ -257,34 +257,43 @@ Replace `LEVEL0_JOB`, `LEVEL1_JOB` and `LEVEL2_JOB` with the corresponding job d
 
 ## 9. Generate comparison reports
 
-Report generation uses `gta-reporting`.
+The `reports` step compares the georeferenced catch with the nominal catch,
+from the step snapshots (`Markdown/`) of a level 2 job and of a nominal job:
 
-To generate the Level 2 versus nominal comparison from existing jobs:
+* `plot_diffs_from_nominal.png`: totals of the nominal catch compared with the
+  totals after each level 2 step;
+* `check_georef_vs_nominal_<entity>.png` and `.rds`: share of the strata
+  (tRFMO x species, x year, x fleet) where the georeferenced catch is above the
+  nominal catch, after each level 2 step.
+
+The complete run on GitHub (`reports.yml`) runs it after level 2 and links the
+plots on the index page of the reports.
+
+To run it on existing jobs:
 
 ```bash
-mkdir -p runtime/extracted/dataoutputpreharmo runtime/jobs runtime/cache
-
-sudo chown -R "$(id -u):$(id -g)" runtime
-chmod -R u+rwX runtime
-
 docker run --rm --network none \
   --user "$(id -u):$(id -g)" \
   -v "$PWD/runtime/extracted":/home/rstudio/geoflow-tunaatlas/data/GTA_2026 \
   -v "$PWD/runtime/jobs":/home/rstudio/geoflow-tunaatlas/jobs \
   -v "$PWD/.env":/home/rstudio/geoflow-tunaatlas/.env:ro \
-  -v "$PWD/runtime/cache":/cache \
   -e GTA_STEPS=reports \
   -e GTA_DATA_SOURCE=volume_dir \
   -e GTA_DATA_PATH=/home/rstudio/geoflow-tunaatlas/data/GTA_2026 \
   -e GTA_TUNAATLAS_NOMINAL=jobs/NOMINAL_JOB \
   -e GTA_TUNAATLAS_LEVEL2_CATCH=jobs/LEVEL2_JOB \
+  -e GTA_REPORTS_DIR=jobs/checks \
   -e GTA_BOOTSTRAP_RESTORE_RENV=false \
-  ghcr.io/firms-gta/gta-reporting:2d93b5a
+  ghcr.io/firms-gta/gta-workflow:latest
 ```
 
-Replace `NOMINAL_JOB` and `LEVEL2_JOB` with the actual job directory names.
+Replace `NOMINAL_JOB` and `LEVEL2_JOB` with the actual job directory names; the
+outputs are then in `runtime/jobs/checks/`.
 
-Use matching `gta-workflow` and `gta-reporting` tags when reproducing a specific release.
+| Variable                | Default | Meaning                                                                                 |
+| ----------------------- | ------- | --------------------------------------------------------------------------------------- |
+| `GTA_REPORTS_DIR`       | `data`  | output folder (relative to the repository in the container: use a mounted folder)        |
+| `GTA_REPORTS_USE_CACHE` | `true`  | keeps intermediate results next to the step snapshots, reused at the next run; `false` writes nothing there (less disk) |
 
 ---
 

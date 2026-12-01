@@ -22,7 +22,17 @@
 # runs of dev, master and the tags are archived as assets of the GitHub
 # release "run-summaries" (kept without time limit, unlike the artifacts); a
 # run of another branch is compared but archives nothing, and does not deploy
-# GitHub Pages (its pages are in the "github-pages" artifact).
+# GitHub Pages (its pages are in the "github-pages" artifact). compare_with
+# also takes a branch name (e.g. master: its last archived run). Two archived
+# runs, e.g. dev and master, are compared without any run by compare_runs.yml.
+#
+# Checks: after level 2, the georeferenced catch is compared with the nominal
+# catch after each level 2 processing step (R/tunaatlas_scripts/checks, step
+# "reports" of the launcher); plots on the index page. Skipped with checks=false.
+#
+# Testing a branch other than dev/master: its image must exist first, run
+#   gh workflow run test_whole_compose.yml --ref <branch> -f full_run=true
+# (tests, publishes the image, then starts this workflow on the branch).
 #
 # Requires: Settings > Pages > Source = "GitHub Actions".
 name: Full run and reports
@@ -41,9 +51,14 @@ on:
         required: false
         default: ""
       compare_with:
-        description: "Summary to compare with: name of an asset of the release run-summaries without extension (e.g. summary_20261123_324c380). Empty = the last one archived"
+        description: "Run to compare with: a summary of the release run-summaries (e.g. summary_20261123_324c380), or a branch or tag (e.g. master = its last archived run). Empty = the last one archived"
         required: false
         default: ""
+      checks:
+        description: "Run the georef vs nominal checks after level 2 (slower)"
+        type: boolean
+        required: false
+        default: true
 
 permissions:
   contents: write   # assets of the release run-summaries
@@ -61,6 +76,8 @@ env:
   # Raw data of the GTA (see docs/RUNNING.md)
   FROM_RUN: ${{ github.event.inputs.datasets_from_run }}
   COMPARE_WITH: ${{ github.event.inputs.compare_with }}
+  # Empty on a tag push: checks run
+  RUN_CHECKS: ${{ github.event.inputs.checks != 'false' }}
   SUMMARIES_RELEASE: run-summaries
   # Runs whose summary is archived (reference of the next comparisons)
   ARCHIVE_SUMMARY: ${{ github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/') }}
@@ -114,7 +131,7 @@ jobs:
               exit 0
             fi
           done
-          echo "No image found for: ${CANDIDATES[*]} (has test_whole_compose.yml passed on this commit?)"
+          echo "::error::No image found for: ${CANDIDATES[*]}. Has test_whole_compose.yml passed on this commit? For a branch other than dev/master: gh workflow run test_whole_compose.yml --ref $GITHUB_REF_NAME -f full_run=true"
           exit 1
 
       - name: Download the raw data
@@ -165,6 +182,7 @@ jobs:
 
           step() {   # step <GTA_STEPS> [extra docker run options...]
             local steps="$1"; shift
+            local rc=0
             echo "::group::$steps"
             docker run --rm \
               --user 1000:1000 \
@@ -178,13 +196,44 @@ jobs:
               -e GTA_SUMMARISE_INVALID_RAW=false \
               -e GTA_BOOTSTRAP_RESTORE_RENV=false \
               "$@" \
-              "$IMAGE"
+              "$IMAGE" || rc=$?
             echo "::endgroup::"
             echo "After $steps:"; df -h / | tail -1; sudo du -sh "$D" runtime/jobs
+            return "$rc"   # the status of the step, also inside an if
           }
 
-          # Step snapshots (jobs/*/.../Markdown): only read by the summaries
-          prune_markdown() { sudo find runtime/jobs -type d -name Markdown -prune -exec rm -rf {} +; }
+          # Step snapshots (jobs/*/.../Markdown): only read by the summaries,
+          # and, for nominal and level 2, by the checks. The nominal ones
+          # (small) are kept until the checks have run.
+          KEEP_NOMINAL_MARKDOWN=$RUN_CHECKS
+          prune_markdown() {
+            local keep=()
+            [[ "$KEEP_NOMINAL_MARKDOWN" == "true" ]] && keep=(-not -path '*nominal_final/*')
+            sudo find runtime/jobs -type d -name Markdown "${keep[@]}" -prune -exec rm -rf {} +
+          }
+
+          # Checks georef vs nominal on the level 2 step snapshots (step
+          # "reports" of the launcher), before the summaries delete them. Not
+          # fatal: the run goes on without them. Outputs (plots) in checks/.
+          checks() {
+            local nominal level2
+            nominal=$(ls -d runtime/jobs/*nominal_final | sort | tail -1)
+            level2=$(ls -d runtime/jobs/*level_2_catch_2026 | sort | tail -1)
+            if step reports \
+                 -e GTA_TUNAATLAS_NOMINAL="jobs/$(basename "$nominal")" \
+                 -e GTA_TUNAATLAS_LEVEL2_CATCH="jobs/$(basename "$level2")" \
+                 -e GTA_REPORTS_DIR=jobs/checks \
+                 -e GTA_REPORTS_USE_CACHE=false; then
+              :
+            else
+              echo "::warning::The georef vs nominal checks failed (group 'reports' of the step 'Run the workflow')"
+            fi
+            mkdir -p checks
+            sudo cp runtime/jobs/checks/*.png checks/ 2>/dev/null || true
+            sudo chown -R "$(id -u):$(id -g)" checks
+            sudo rm -rf runtime/jobs/checks
+            ls -la checks
+          }
 
           # Summaries (CWP.dataset) of one level, from its step snapshots. Each
           # entity gets a gitbook (folder <prefix>recappdf/ in its entity
@@ -217,6 +266,10 @@ jobs:
           step level0                                   # reads pre-harmonised catch and effort
           summaries level0 level_0_catch_2026 GTA_TUNAATLAS_LEVEL0_CATCH
           step level2                                   # same + nominal
+          if [[ "$RUN_CHECKS" == "true" ]]; then
+            checks
+            KEEP_NOMINAL_MARKDOWN=false
+          fi
           summaries level2 level_2_catch_2026 GTA_TUNAATLAS_LEVEL2_CATCH
           sudo rm -rf "$D"/dataoutputpreharmo                # nothing reads it any more
           step level1                                   # reads dataoutputGTA only
@@ -339,16 +392,12 @@ jobs:
       - name: Find the summary to compare with
         run: |
           set -euo pipefail
-          REF=""
-          if gh release view "$SUMMARIES_RELEASE" >/dev/null 2>&1; then
-            if [[ -n "$COMPARE_WITH" ]]; then
-              REF="$COMPARE_WITH"
-            else
-              # Names start with the date: the last one, other than this run
-              REF=$(gh release view "$SUMMARIES_RELEASE" --json assets --jq '.assets[].name' \
-                      | grep -E '^summary_[0-9]{8}_[0-9a-f]{7}\.csv\.gz$' | sed 's/\.csv\.gz$//' \
-                      | grep -vx "$SUMMARY_NAME" | sort | tail -1 || true)
-            fi
+          # A summary name, a branch or tag (its last archived run), or empty
+          # (the last one archived), never the summary of this run
+          REF=$(.github/scripts/find_run_summary.sh "$COMPARE_WITH" "$SUMMARY_NAME")
+          if [[ -z "$REF" && -n "$COMPARE_WITH" ]]; then
+            echo "::error::No archived summary for compare_with=$COMPARE_WITH (neither a summary name nor a branch or tag with an archived run)"
+            exit 1
           fi
           if [[ -z "$REF" ]]; then
             echo "::notice::No earlier summary to compare with (release $SUMMARIES_RELEASE empty or missing)"
@@ -435,6 +484,16 @@ jobs:
 
       - name: Build the index page
         run: |
+          # Checks georef vs nominal (complete runs with checks only)
+          checks_html=""
+          if compgen -G "checks/*.png" >/dev/null; then
+            mkdir -p site/checks
+            cp checks/*.png site/checks/
+            for f in $(cd site && ls checks/*.png | sort); do
+              checks_html+="<li><a href=\"$f\">$(basename "$f" .png)</a></li>"
+            done
+            checks_html="<h2>Checks: georeferenced vs nominal catch, by level 2 step</h2><ul>$checks_html</ul>"
+          fi
           # Summaries of this run (not available in reports-only mode)
           summaries_html=""
           if [[ -d summaries ]]; then
@@ -469,6 +528,7 @@ jobs:
             <li><a href="summary_effort.html">Effort dataset analysis</a></li>
           </ul>
           ${comparison_html}
+          ${checks_html}
           ${summaries_html}
           <p>Rendered on $(date -u +%Y-%m-%d) from commit
           <code>${GITHUB_SHA::7}</code> with image <code>${IMAGE}</code>,

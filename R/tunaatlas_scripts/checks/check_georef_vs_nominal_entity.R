@@ -37,9 +37,13 @@ check_georef_vs_nominal_entity <- function(
     }
     if (!is.null(label)) log_message("Computing:", label)
     obj <- expr()
-    dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
-    saveRDS(obj, path)
-    if (!is.null(label)) log_message("Saved cache:", label, "->", path)
+    # Without cache nothing is written: a copy of every step dataset would
+    # not fit on the disk of a CI runner
+    if (use_cache) {
+      dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
+      saveRDS(obj, path)
+      if (!is.null(label)) log_message("Saved cache:", label, "->", path)
+    }
     obj
   }
 
@@ -499,7 +503,7 @@ plot_georef_vs_nominal_evolution <- function(res) {
       geom_point(size = 2) +
       scale_x_continuous(
         breaks = df$step_rank,
-        labels = df$step
+        labels = df$step_name
       ) +
       labs(
         title = title,
@@ -546,14 +550,14 @@ plot_georef_vs_nominal_evolution <- function(res) {
 # file_path <- list("~/firms-gta/geoflow-tunaatlas/jobs/20260407191950level_2_catch_2026/entities/global_catch_ird_level2_1950_2024", 
 #                   "~/firms-gta/geoflow-tunaatlas/jobs/20260407191950level_2_catch_2026/entities/global_catch_ird_level2_1950_2024_decrease_nei/")
 
-run_analysis <- function(file_path) {
+run_analysis <- function(file_path, use_cache = TRUE) {
   
   message("Processing: ", file_path)
   
   res <- check_georef_vs_nominal_entity(
     file_path,
     steps_to_run = 1:40,
-    use_cache = TRUE
+    use_cache = use_cache
   )
   
   georef_sup_nom_analysis_folder <- file.path(file_path, "georef_sup_nom_analysis")
