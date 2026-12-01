@@ -5,7 +5,8 @@
 #
 # Purpose
 # -------
-# Prepare pre-harmonisation resources before running the GTA workflow.
+# Prepare pre-harmonisation resources before running the GTA workflow: copy
+# the raw data from the Blue-Cloud cache to data/GTA_2026.
 #
 # This script is intentionally safe in non-interactive environments:
 #   - If the Blue-Cloud cache is unavailable, the copy step is skipped.
@@ -75,21 +76,13 @@ repo_root <- here::here()
 dst_data_parent <- file.path(repo_root, "data")
 dst_data_dir <- file.path(dst_data_parent, "GTA_2026")
 
-functions_file <- file.path(
-  repo_root,
-  "R",
-  "tunaatlas_scripts",
-  "pre-harmonization",
-  "replace_preharmo_files_from_gta_2026_folder.R"
-)
-
 
 # =============================================================================
 # 2. HELPER FUNCTIONS
 # =============================================================================
 
-cache_is_available <- function(src_data_dir, functions_file) {
-  dir.exists(src_data_dir) && file.exists(functions_file)
+cache_is_available <- function(src_data_dir) {
+  dir.exists(src_data_dir)
 }
 
 find_common_csv_files <- function(src_data_dir, dst_data_dir) {
@@ -139,7 +132,7 @@ confirm_cache_copy <- function(src_data_dir, dst_data_dir, force_overwrite = FAL
 }
 
 copy_top_level_cache_files <- function(src_data_dir, dst_data_dir) {
-  message("Step 1/3 - Checking top-level files in source cache...")
+  message("Checking top-level files in source cache...")
   
   src_files <- list.files(
     src_data_dir,
@@ -178,24 +171,6 @@ copy_top_level_cache_files <- function(src_data_dir, dst_data_dir) {
   message("Total time: ", round(difftime(end_time, start_time, units = "secs"), 2), " seconds.")
 }
 
-run_preharmo_file_replacement <- function(dst_data_dir, functions_file) {
-  message("Step 2/3 - Loading pre-harmonization replacement functions...")
-  source(functions_file)
-  
-  suppressPackageStartupMessages(require(here))
-  
-  message("Step 3/3 - Running replace_preharmo_files_from_gta_2026_folder()...")
-  
-  replace_preharmo_files_from_gta_2026_folder(
-    gta_dir = dst_data_dir,
-    preharmo_dir = here::here("R/tunaatlas_scripts/pre-harmonization"),
-    dry_run = FALSE
-  )
-  
-  message("✅ Pre-harmonization file replacement completed.")
-}
-
-
 # =============================================================================
 # 3. CACHE COPY DECISION
 # =============================================================================
@@ -209,14 +184,12 @@ dir.create(dst_data_parent, recursive = TRUE, showWarnings = FALSE)
 same_data_dir <- normalizePath(src_data_dir, mustWork = FALSE) ==
   normalizePath(dst_data_dir, mustWork = FALSE)
 
-cache_available <- cache_is_available(src_data_dir, functions_file)
+cache_available <- cache_is_available(src_data_dir)
 
 if (!cache_available) {
   message(
     "Pre-harmonisation bootstrap skipped.\n",
-    "Reason: source data directory or replacement function file is not available.\n",
-    "Source directory: ", src_data_dir, "\n",
-    "Functions file: ", functions_file
+    "Reason: source data directory not available: ", src_data_dir
   )
   
 } else if (same_data_dir) {
@@ -224,8 +197,6 @@ if (!cache_available) {
     "Source and destination data directories are identical.\n",
     "No copy needed: ", dst_data_dir
   )
-  
-  run_preharmo_file_replacement(dst_data_dir, functions_file)
   
 } else {
   should_copy_cache <- isTRUE(copy_cache) ||
@@ -241,7 +212,6 @@ if (!cache_available) {
     
   } else if (confirm_cache_copy(src_data_dir, dst_data_dir, force_overwrite)) {
     copy_top_level_cache_files(src_data_dir, dst_data_dir)
-    run_preharmo_file_replacement(dst_data_dir, functions_file)
     
   } else {
     message("Cache copy skipped by user choice.")

@@ -67,7 +67,7 @@
     },
     {
       "id": "create_report_global_action",
-      "script": "../../R/tunaatlas_scripts/pre-harmonization/create_report_global_action.R",
+      "script": "../../workflow/actions/create_report_global_action.R",
       "run": true,
       "options": {
       }

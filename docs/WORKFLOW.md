@@ -104,7 +104,7 @@ Each production stage is associated with one or more `geoflow` configurations.
 | Catch Level 2             | `level2`             | `config/geoflow/catch_level2.json`      | Raise georeferenced catch against nominal catch                       |
 | Summaries                 | `summaries`          | Product configurations / existing jobs    | Regenerate dataset summaries                                          |
 | Comparison reports        | `reports`            | Existing nominal and Level 2 jobs         | Compare Level 2 outputs with nominal catch                            |
-| QA documentation          | `qa_rmd`             | Existing raw jobs                         | Generate pre-harmonisation QA documentation                           |
+| QA documentation          | `qa_rmd`             | Raw data (data/GTA_2026)                  | Render the raw dataset reports on the complete data (jobs/qa_rmd_*)   |
 | Complete production       | `all`                | All applicable configurations             | Execute the full production chain                                     |
 
 Several stages can be requested in a single run.
@@ -258,7 +258,7 @@ This is useful when the scientific datasets already exist but summary material n
 
 ### Pre-harmonisation QA
 
-The `qa_rmd` stage regenerates QA documentation associated with the raw nominal, georeferenced catch and fishing-effort workflows.
+The `qa_rmd` stage regenerates the harmonisation reports of the raw datasets (`docs/reports/rawdata/report_*.Rmd`, one per tRFMO dataset, from its core function) and renders them on the complete raw data, with their results, in `jobs/qa_rmd_<time>/`.
 
 These outputs document the behaviour and results of pre-harmonisation processing.
 
@@ -350,7 +350,7 @@ the workflows (`workflow/`) and the declarative configuration (`config/`):
 ```text
 R/                                              # business logic only
 ├── tunaatlas_scripts/
-│   ├── pre-harmonization/                      # one folder per tRFMO dataset: harmonisation report and data sample
+│   ├── pre-harmonization/                      # bootstrap of the raw data and remaining one-off scripts
 │   └── tunaatlas_registers.R                   # geoflow dictionary registers
 
 workflow/                                       # R code that launches, no business logic

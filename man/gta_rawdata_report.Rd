@@ -4,22 +4,29 @@
 \alias{gta_rawdata_report}
 \title{Write the harmonisation report (R Markdown) of a raw dataset}
 \usage{
-gta_rawdata_report(dataset, raw_files, output_file = NULL)
+gta_rawdata_report(
+  dataset,
+  raw_files,
+  output_file = NULL,
+  data_dir = "tests/sample_data"
+)
 }
 \arguments{
 \item{dataset}{Dataset, \verb{<tRFMO>/<catch|effort|nominal>/<dataset>} (option
-\code{action_option_dataset} of its entities), e.g. \code{"wcpfc/catch/ps"}; also
-its folder in R/tunaatlas_scripts/pre-harmonization. The core
+\code{action_option_dataset} of its entities), e.g. \code{"wcpfc/catch/ps"}. The core
 function is \verb{gta_rawdata_<tRFMO>_<type>_<dataset>()}, in
 \verb{R/rawdata_<tRFMO>_<type>_<dataset>.R}. A dataset already in the CWP
-format has the folder \verb{<tRFMO>/<type>/cwp_format} and the shared core
-function \code{gta_rawdata_cwp_format()}.}
+format is \verb{<tRFMO>/<type>/cwp_format}, with the shared core function
+\code{gta_rawdata_cwp_format()}.}
 
-\item{raw_files}{Name(s) of the raw file(s), in the \verb{data/} folder of the dataset,
-in the order of the arguments of the core function.}
+\item{raw_files}{Name(s) of the raw file(s), in the order of the arguments
+of the core function.}
 
 \item{output_file}{Path of the \code{.Rmd} to write; by default
-\verb{report_<tRFMO>_<type>_<dataset>.Rmd} in the folder of the dataset.}
+\verb{docs/reports/rawdata/report_<tRFMO>_<type>_<dataset>.Rmd}.}
+
+\item{data_dir}{Default value of the parameter \code{data_dir} of the report
+(relative to the repository root, or absolute).}
 }
 \value{
 The path of the report, invisibly.
@@ -30,4 +37,10 @@ given to the tRFMOs: it shows the documentation and the code of the core
 function, runs it on the raw file, maps the codes to the global code lists
 and saves the results. The code shown is the core function itself, so the
 report always matches what the workflow runs.
+}
+\details{
+The report has two parameters: \code{data_dir}, the folder of the raw files
+(by default the sample of the repository, \code{tests/sample_data}; e.g.
+\code{data/GTA_2026} for the complete data), and \code{output_dir}, the folder of
+its results (by default a temporary folder).
 }
