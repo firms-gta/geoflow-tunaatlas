@@ -12,7 +12,9 @@
 #'   needed with the IRD conversion areas (areas_conversion_factors_numtoweight_ird),
 #'   whose cells are classified from their CWP code.
 #' @param unit_conversion_convert Convert the units (IOTC and IRD factors).
-#' @param unit_conversion_iotc_file CSV of the IOTC conversion factors.
+#' @param unit_conversion_iotc_file CSV of the IOTC conversion factors (by
+#'   month, gear, species and area); the factors of its last year are used for
+#'   the later years of the data (gta_extend_conversion_factors()).
 #' @param unit_conversion_ird_file CSV of the IRD conversion factors.
 #' @param unit_conversion_codelist_geoidentifiers_conversion_factors Code list
 #'   of the areas of the IRD conversion factors.
@@ -117,6 +119,17 @@ gta_level1 <- function(georef_dataset,
       dplyr::mutate(unit_target = dplyr::case_when(unit_target == "NO" ~ "no",
                                                    unit_target == "MT" ~ "t",
                                                    TRUE ~ unit_target))
+    # The IOTC factors stop at a given year (2020 in IOTC_conv_fact_mapped.csv):
+    # the data in number of fish of the later years are converted with the
+    # factors of that last year, instead of being left without factor
+    iotc_years <- suppressWarnings(as.integer(substr(georef_dataset$time_start[georef_dataset$source_authority == "IOTC"], 1, 4)))
+    n_factors <- nrow(IOTC_conv_fact_mapped)
+    last_factor_year <- max(IOTC_conv_fact_mapped$year, na.rm = TRUE)
+    IOTC_conv_fact_mapped <- gta_extend_conversion_factors(IOTC_conv_fact_mapped, suppressWarnings(max(iotc_years, na.rm = TRUE)))
+    if (nrow(IOTC_conv_fact_mapped) > n_factors) {
+      message("IOTC conversion factors of ", last_factor_year, " used for the years up to ",
+              max(iotc_years, na.rm = TRUE), " (", nrow(IOTC_conv_fact_mapped) - n_factors, " factors added)")
+    }
 
     iotc <- georef_dataset %>%
       dplyr::filter(source_authority == "IOTC") %>%
@@ -185,7 +198,8 @@ gta_level1 <- function(georef_dataset,
         georef_dataset,
         paste0(
           "IOTC catch records expressed only in number of fish are converted ",
-          "to tons using IOTC-specific conversion factors. ",
+          "to tons using IOTC-specific conversion factors (those of their last ",
+          "year for the later years). ",
           "When the same stratum is available both in tons and number of fish, ",
           "the number-based record is not converted and is removed."
         ),
@@ -334,4 +348,36 @@ gta_level1 <- function(georef_dataset,
   }
 
   georef_dataset
+}
+
+#' Conversion factors extended to the years after their last year
+#'
+#' The factors of the last year of `factors` (rows by month, `time_start` and
+#' `time_end`) are repeated for each later year up to `to_year`, for the same
+#' month and the same other columns (gear, species, area...).
+#'
+#' @param factors Data frame of conversion factors with `time_start` and
+#'   `time_end` (dates or "YYYY-MM-DD" text) and optionally `year`.
+#' @param to_year Last year to cover; nothing is added when it is not after
+#'   the last year of the factors.
+#' @return `factors` with the added rows (dates as text).
+#' @noRd
+gta_extend_conversion_factors <- function(factors, to_year) {
+  years <- lubridate::year(as.Date(factors$time_start))
+  last <- max(years, na.rm = TRUE)
+  if (length(to_year) != 1 || is.na(to_year) || !is.finite(to_year) || to_year <= last) return(factors)
+  base <- factors[years == last, , drop = FALSE]
+  start <- as.Date(base$time_start)
+  end_next <- as.Date(base$time_end) + 1   # first day after the period
+  added <- lapply(seq_len(to_year - last), function(k) {
+    b <- base
+    b$time_start <- as.character(lubridate::add_with_rollback(start, lubridate::years(k)))
+    # last day of the same period that year (e.g. 28 February after 29 February)
+    b$time_end <- as.character(lubridate::add_with_rollback(end_next, lubridate::years(k)) - 1)
+    if ("year" %in% names(b)) b$year <- last + k
+    b
+  })
+  factors$time_start <- as.character(factors$time_start)
+  factors$time_end <- as.character(factors$time_end)
+  dplyr::bind_rows(factors, added)
 }
