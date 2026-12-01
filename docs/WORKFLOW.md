@@ -104,7 +104,7 @@ Each production stage is associated with one or more `geoflow` configurations.
 | Catch Level 2             | `level2`             | `config/geoflow/catch_level2.json`      | Raise georeferenced catch against nominal catch                       |
 | Summaries                 | `summaries`          | Product configurations / existing jobs    | Regenerate dataset summaries                                          |
 | Comparison reports        | `reports`            | Existing nominal and Level 2 jobs         | Compare Level 2 outputs with nominal catch                            |
-| QA documentation          | `qa_rmd`             | Existing raw jobs                         | Generate pre-harmonisation QA documentation                           |
+| QA documentation          | `qa_rmd`             | Raw data (data/GTA_2026)                  | Render the raw dataset reports on the complete data (jobs/qa_rmd_*)   |
 | Complete production       | `all`                | All applicable configurations             | Execute the full production chain                                     |
 
 Several stages can be requested in a single run.
@@ -258,7 +258,7 @@ This is useful when the scientific datasets already exist but summary material n
 
 ### Pre-harmonisation QA
 
-The `qa_rmd` stage regenerates QA documentation associated with the raw nominal, georeferenced catch and fishing-effort workflows.
+The `qa_rmd` stage regenerates the harmonisation reports of the raw datasets (`docs/reports/rawdata/report_*.Rmd`, one per tRFMO dataset, from its core function) and renders them on the complete raw data, with their results, in `jobs/qa_rmd_<time>/`.
 
 These outputs document the behaviour and results of pre-harmonisation processing.
 
@@ -348,18 +348,18 @@ The repository separates the business logic (`R/`), the code that launches
 the workflows (`workflow/`) and the declarative configuration (`config/`):
 
 ```text
-R/                                              # business logic only
-├── tunaatlas_scripts/
-│   ├── pre-harmonization/                      # one script per tRFMO dataset
-│   ├── generation/                             # level 0 / 1 / 2 and nominal creation
-│   └── tunaatlas_registers.R                   # geoflow dictionary registers
+R/                                              # business logic only: the gta package (flat R/*.R)
 
 workflow/                                       # R code that launches, no business logic
 ├── launchers/                                  # CLI, RStudio and {targets} launchers
-├── actions/                                    # geoflow custom actions
+├── actions/                                    # geoflow custom actions (harmonise_raw_dataset.R: the action of every raw dataset entity)
+├── helpers/                                    # code sourced by several actions (write_entity_outputs.R: outputs and resources of an entity)
+├── checks/                                     # checks of a complete run (georeferenced vs nominal catch), run by the launcher
 ├── postgis/                                    # database model creation and dataset loading (R)
 ├── netcdf/                                     # NetCDF creation (CWP grid -> raster mapping and launchers)
-└── setup/fetch_fdi.sh                          # FDI code lists and mappings at the commits of config/fdi_versions.conf (image build and local copy)
+├── registers/tunaatlas_registers.R             # registers of the geoflow dictionary (data/geoflow_tuna_dictionary.csv)
+└── setup/                                      # fetch_fdi.sh: FDI code lists and mappings at the commits of config/fdi_versions.conf (image build and local copy);
+                                                # bootstrap_preharmo.R: copy of the raw data from the Blue-Cloud cache to data/GTA_2026
 
 config/                                         # declarative configuration only
 ├── geoflow/                                    # geoflow JSON configurations

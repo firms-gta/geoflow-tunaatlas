@@ -6,20 +6,26 @@
 #' and saves the results. The code shown is the core function itself, so the
 #' report always matches what the workflow runs.
 #'
-#' @param dataset Folder of the dataset in R/tunaatlas_scripts/pre-harmonization,
-#'   `<tRFMO>/<catch|effort|nominal>/<dataset>`, e.g. `"wcpfc/catch/ps"`. The core
+#' The report has two parameters: `data_dir`, the folder of the raw files
+#' (by default the sample of the repository, `tests/sample_data`; e.g.
+#' `data/GTA_2026` for the complete data), and `output_dir`, the folder of
+#' its results (by default a temporary folder).
+#'
+#' @param dataset Dataset, `<tRFMO>/<catch|effort|nominal>/<dataset>` (option
+#'   `action_option_dataset` of its entities), e.g. `"wcpfc/catch/ps"`. The core
 #'   function is `gta_rawdata_<tRFMO>_<type>_<dataset>()`, in
 #'   `R/rawdata_<tRFMO>_<type>_<dataset>.R`. A dataset already in the CWP
-#'   format has the folder `<tRFMO>/<type>/cwp_format` and the shared core
-#'   function `gta_rawdata_cwp_format()`.
-#' @param raw_files Name(s) of the raw file(s), in the `data/` folder of the dataset,
-#'   in the order of the arguments of the core function.
+#'   format is `<tRFMO>/<type>/cwp_format`, with the shared core function
+#'   `gta_rawdata_cwp_format()`.
+#' @param raw_files Name(s) of the raw file(s), in the order of the arguments
+#'   of the core function.
 #' @param output_file Path of the `.Rmd` to write; by default
-#'   `report_<tRFMO>_<type>_<dataset>.Rmd` in the folder of the dataset.
+#'   `docs/reports/rawdata/report_<tRFMO>_<type>_<dataset>.Rmd`.
+#' @param data_dir Default value of the parameter `data_dir` of the report
+#'   (relative to the repository root, or absolute).
 #' @return The path of the report, invisibly.
 #' @export
-gta_rawdata_report <- function(dataset, raw_files, output_file = NULL) {
-  root <- "R/tunaatlas_scripts/pre-harmonization"
+gta_rawdata_report <- function(dataset, raw_files, output_file = NULL, data_dir = "tests/sample_data") {
   parts <- strsplit(dataset, "/", fixed = TRUE)[[1]]
   slug <- paste(parts, collapse = "_")
   type <- parts[2]
@@ -28,7 +34,7 @@ gta_rawdata_report <- function(dataset, raw_files, output_file = NULL) {
   fun_name <- paste0("gta_rawdata_", core)
   core_file <- file.path("R", paste0("rawdata_", core, ".R"))
   if (is.null(output_file)) {
-    output_file <- here::here(root, dataset, paste0("report_", slug, ".Rmd"))
+    output_file <- here::here("docs", "reports", "rawdata", paste0("report_", slug, ".Rmd"))
   }
   lines <- readLines(here::here(core_file), warn = FALSE, encoding = "UTF-8")
   doc <- sub("^#' ?", "", lines[grepl("^#'", lines)])
@@ -39,10 +45,8 @@ gta_rawdata_report <- function(dataset, raw_files, output_file = NULL) {
 
   fact <- if (type == "effort") "effort" else "catch"
   base <- tools::file_path_sans_ext(raw_files[1])
-  data_path <- function(file) {
-    sprintf("here::here('%s', %s, 'data', '%s')",
-            root, paste0("'", parts, "'", collapse = ", "), file)
-  }
+  data_path <- function(file) sprintf("file.path(data_dir, '%s')", file)
+  output_path <- function(file) sprintf("file.path(output_dir, '%s')", file)
   chunk <- function(...) c("```{r}", ..., "```", "")
 
   rmd <- c(
@@ -51,10 +55,18 @@ gta_rawdata_report <- function(dataset, raw_files, output_file = NULL) {
     "output:",
     "  html_document:",
     "    code_folding: hide",
+    "params:",
+    sprintf("  data_dir: \"%s\"", data_dir),
+    "  output_dir: \"\"",
     "---",
     "",
     "```{r setup, include=FALSE}",
     "knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)",
+    "# Raw files (relative to the repository root, or absolute) and results",
+    "data_dir <- params$data_dir",
+    "if (!grepl(\"^(/|~|[A-Za-z]:)\", data_dir)) data_dir <- here::here(data_dir)",
+    "output_dir <- if (nzchar(params$output_dir)) params$output_dir else tempfile(\"report_\")",
+    "dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)",
     "```",
     "",
     "# Introduction",
@@ -68,12 +80,15 @@ gta_rawdata_report <- function(dataset, raw_files, output_file = NULL) {
     ),
     sprintf("It is generated from the function `%s()` (`%s`), the code that the Global Tuna Atlas workflow runs.", fun_name, core_file),
     "",
-    "The raw dataset is read from the `data/` folder next to this document, which holds the first",
-    "lines of each file under the name given by the tRFMO at export (this name may change).",
-    if (cwp) "The result is saved in the same folder." else
-      "A summary of the mapping is given at the end; the results are saved in the same folder.",
+    "The raw dataset is read from the folder given by the parameter `data_dir`: by default `tests/sample_data`",
+    "of the repository, which holds the first lines of each file under the name given by the tRFMO",
+    "at export (this name may change); `data/GTA_2026` for the complete data.",
+    if (cwp) "The result is saved in the folder given by the parameter `output_dir` (by default a temporary folder)." else
+      "A summary of the mapping is given at the end; the results are saved in the folder given by the parameter `output_dir` (by default a temporary folder).",
     "",
-    "*Knit the document from the repository (here::here() locates its root), or run it chunk by chunk.*",
+    "*Knit the document from the repository (here::here() locates its root), e.g.",
+    "`rmarkdown::render(\"<this file>\", params = list(data_dir = \"data/GTA_2026\", output_dir = \"my_folder\"))`,",
+    "or run it chunk by chunk.*",
     "",
     "# The function",
     "",
@@ -96,7 +111,7 @@ gta_rawdata_report <- function(dataset, raw_files, output_file = NULL) {
           sprintf("georef_dataset <- %s(%s)", fun_name,
                   paste0("path_to_raw_dataset", seq_along(raw_files), collapse = ", ")))
       },
-      sprintf("write.csv(georef_dataset, %s, row.names = FALSE)", data_path(paste0(base, "_harmonized.csv")))
+      sprintf("write.csv(georef_dataset, %s, row.names = FALSE)", output_path(paste0(base, "_harmonized.csv")))
     ),
     if (cwp) list(
     "# What the function changes",
@@ -131,9 +146,9 @@ gta_rawdata_report <- function(dataset, raw_files, output_file = NULL) {
     chunk(
       "georef_dataset <- mapping_codelist$dataset_mapped %>% dplyr::mutate(fishing_fleet = ifelse(fishing_fleet == 'UNK', 'NEI', fishing_fleet), gear_type = ifelse(gear_type == 'UNK', '99.9', gear_type))",
       "# The summaries are NULL when nothing was mapped (e.g. tRFMOs not in source_authority_to_map)",
-      sprintf("if (!is.null(mapping_codelist$recap_mapping)) data.table::fwrite(mapping_codelist$recap_mapping, %s)", data_path(paste0(base, "_recap_mapping.csv"))),
-      sprintf("if (!is.null(mapping_codelist$not_mapped_total)) data.table::fwrite(mapping_codelist$not_mapped_total, %s)", data_path(paste0(base, "_not_mapped_total.csv"))),
-      sprintf("data.table::fwrite(georef_dataset, %s)", data_path(paste0(base, "_CWP_dataset.csv"))),
+      sprintf("if (!is.null(mapping_codelist$recap_mapping)) data.table::fwrite(mapping_codelist$recap_mapping, %s)", output_path(paste0(base, "_recap_mapping.csv"))),
+      sprintf("if (!is.null(mapping_codelist$not_mapped_total)) data.table::fwrite(mapping_codelist$not_mapped_total, %s)", output_path(paste0(base, "_not_mapped_total.csv"))),
+      sprintf("data.table::fwrite(georef_dataset, %s)", output_path(paste0(base, "_CWP_dataset.csv"))),
       "head(mapping_codelist$recap_mapping)"
     )
     )
@@ -142,27 +157,4 @@ gta_rawdata_report <- function(dataset, raw_files, output_file = NULL) {
   while (length(rmd) > 0 && rmd[length(rmd)] == "") rmd <- rmd[-length(rmd)]
   writeLines(rmd, output_file, useBytes = TRUE)
   invisible(output_file)
-}
-
-#' Folder of the harmonisation report of a raw dataset
-#'
-#' A dataset with its own core function has its report in the folder of its
-#' action, `<tRFMO>/<type>/<dataset>`. The datasets already in the CWP format
-#' share one action (`cwp_format/`): each has its report in
-#' `<tRFMO>/<catch|nominal>/cwp_format`, the tRFMO being the prefix of the raw
-#' file name (e.g. `iccat_catch_all_1m_firms_level0_20260422.csv`).
-#'
-#' @param script_path Path of the geoflow action of the entity.
-#' @param raw_files Name(s) of the raw file(s) of the entity.
-#' @return The folder, relative to R/tunaatlas_scripts/pre-harmonization.
-#' @export
-gta_rawdata_report_dataset <- function(script_path, raw_files) {
-  root <- "R/tunaatlas_scripts/pre-harmonization/"
-  dataset <- sub(paste0("^.*", root), "", dirname(sub("^\\./", "", script_path)))
-  if (dataset == "cwp_format") {
-    raw <- basename(raw_files[1])
-    type <- if (grepl("nominal", raw)) "nominal" else "catch"
-    dataset <- paste(sub("_.*$", "", raw), type, "cwp_format", sep = "/")
-  }
-  dataset
 }

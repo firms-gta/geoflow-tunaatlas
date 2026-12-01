@@ -10,8 +10,8 @@ gta_rawdata_ccsbt_nominal_bygear(data)
 \item{data}{The raw dataset: a data frame, or the path to the file.}
 }
 \value{
-The harmonized dataset (data frame), as written by the geoflow action
-(ccsbt/nominal/bygear/action_ccsbt_nominal_bygear.R).
+The harmonized dataset (data frame), as written by the geoflow action of the raw
+datasets (workflow/actions/harmonise_raw_dataset.R).
 }
 \description{
 This function harmonizes the nominal catch dataset provided by the Commission for the Conservation of Southern Bluefin Tuna (CCSBT), preparing it for integration into the Tuna Atlas database.

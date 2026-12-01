@@ -44,3 +44,24 @@ gta_dataset_outputs <- function(dataset, columns_to_keep = gta_public_columns())
 
   list(harmonized = harmonized, public = public, temporal_extent = temporal_extent)
 }
+
+#' Write the harmonised and public versions of a Global Tuna Atlas dataset
+#'
+#' Writes the two versions given by gta_dataset_outputs(), as the workflow
+#' does: `<id>_harmonized.csv` and `<id>_public.csv` in `dir`.
+#'
+#' @param dataset The dataset (data frame).
+#' @param id Identifier of the dataset (file name prefix).
+#' @param dir Folder of the files.
+#' @param columns_to_keep Columns of the public version (see gta_public_columns()).
+#' @return Invisibly, the result of gta_dataset_outputs() with, in `files`, the
+#'   paths of the files written (`harmonized`, `public`).
+#' @export
+gta_write_dataset_outputs <- function(dataset, id, dir = "data", columns_to_keep = gta_public_columns()) {
+  out <- gta_dataset_outputs(dataset, columns_to_keep)
+  out$files <- c(harmonized = file.path(dir, paste0(id, "_harmonized.csv")),
+                 public = file.path(dir, paste0(id, "_public.csv")))
+  readr::write_csv(out$harmonized, out$files[["harmonized"]])
+  readr::write_csv(out$public, out$files[["public"]])
+  invisible(out)
+}

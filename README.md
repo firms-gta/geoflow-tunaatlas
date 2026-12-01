@@ -100,9 +100,14 @@ raw data of the tRFMOs
        └─ level2   level 0 raised to the nominal catch (gta_georef_dataset)
 ```
 
-Each raw dataset has its folder in `R/tunaatlas_scripts/pre-harmonization/<tRFMO>/<type>/<dataset>/`,
-with its geoflow action, its harmonisation report (`report_*.Rmd`, kept up to
-date with its function) and a sample of its data. Details:
+Each raw dataset `<tRFMO>/<type>/<dataset>` (e.g. `iattc/catch/ll`) has its core
+function `gta_rawdata_<tRFMO>_<type>_<dataset>()` in the package, and its
+harmonisation report `docs/reports/rawdata/report_<tRFMO>_<type>_<dataset>.Rmd`
+(kept up to date with its function), which runs it on the sample of the raw
+files, `tests/sample_data`, or on the complete data (parameter `data_dir`).
+All raw entities run the same geoflow action,
+`workflow/actions/harmonise_raw_dataset.R`, and name their dataset with
+`action_option_dataset:<tRFMO>/<type>/<dataset>`. Details:
 [docs/WORKFLOW.md](docs/WORKFLOW.md).
 
 ## Repository structure
@@ -111,13 +116,12 @@ date with its function) and a sample of its data. Details:
 geoflow-tunaatlas/
 ├── gta.sh               # the four commands above
 ├── DESCRIPTION, NAMESPACE, R/*.R, man/   # the gta R package (business logic)
-├── R/tunaatlas_scripts/ # geoflow actions and reports of the raw datasets, other scripts
-├── workflow/            # geoflow side: launchers, actions, PostGIS, NetCDF
+├── workflow/            # geoflow side: launchers, actions and their helpers, checks, registers, setup, PostGIS, NetCDF
 ├── config/              # declarative only: geoflow JSON, entity tables, SQL
 ├── tests/               # testthat tests (tests/testthat), control and sample data
 ├── data/                # static reference data
 ├── docker/              # launch scripts, geoflow patches, database initialisation
-├── docs/                # documentation
+├── docs/                # documentation; docs/reports: R Markdown reports (raw datasets in docs/reports/rawdata)
 ├── analyses/            # one-off analyses, not part of the workflow
 ├── Dockerfile, compose.yml, env.example, renv.lock
 ```

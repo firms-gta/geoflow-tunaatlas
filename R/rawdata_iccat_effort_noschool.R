@@ -10,8 +10,8 @@
 #' @seealso \code{convertDSD_iccat_ce_task2_ByOperationMode()}, \code{convertDSD_iccat_nc()} for other ICCAT data structure conversions.
 #'
 #' @param data The raw dataset: a data frame, or the path to the file.
-#' @return The harmonized dataset (data frame), as written by the geoflow action
-#'   (iccat/effort/noschool/action_iccat_effort_noschool.R).
+#' @return The harmonized dataset (data frame), as written by the geoflow action of the raw
+#'   datasets (workflow/actions/harmonise_raw_dataset.R).
 #' @export
 gta_rawdata_iccat_effort_noschool <- function(data) {
 keep_fleet_instead_of_flag=FALSE

@@ -45,7 +45,7 @@
   "actions": [
     {
       "id": "Tidying_and_mapping_data",
-      "script": "../../R/tunaatlas_scripts/pre-harmonization/Tidying_and_mapping_data.R",
+      "script": "../../workflow/actions/tidy_raw_dataset.R",
       "run": true,
       "options": {
         "recap_each_step": true
@@ -69,7 +69,7 @@
     
     {
       "id": "create_report_global_action",
-      "script": "../../R/tunaatlas_scripts/pre-harmonization/create_report_global_action.R",
+      "script": "../../workflow/actions/create_report_global_action.R",
       "run": true,
       "options": {
       }

@@ -98,14 +98,14 @@ jobs:
           docker run --rm --network none --user root \
             -v "$PWD/R":"$P/R" -v "$PWD/man":"$P/man" -v "$PWD/NAMESPACE":"$P/NAMESPACE" \
             -v "$PWD/DESCRIPTION":"$P/DESCRIPTION":ro -v "$PWD/workflow":"$P/workflow":ro \
-            -v "$PWD/config":"$P/config":ro \
+            -v "$PWD/config":"$P/config":ro -v "$PWD/docs":"$P/docs" \
             -w "$P" --entrypoint Rscript "$GTA_IMAGE" -e '
               roxygen2::roxygenise()
               source("workflow/launchers/rawdata_reports.R")
               invisible(update_rawdata_reports(render = FALSE))'
-          sudo chown -R "$(id -u):$(id -g)" R man NAMESPACE
-          new_man=$(git ls-files --others --exclude-standard man)
-          if ! git diff --exit-code --stat -- man NAMESPACE 'R/tunaatlas_scripts/pre-harmonization/*report_*.Rmd' || [[ -n "$new_man" ]]; then
+          sudo chown -R "$(id -u):$(id -g)" R man NAMESPACE docs
+          new_man=$(git ls-files --others --exclude-standard man docs/reports/rawdata)
+          if ! git diff --exit-code --stat -- man NAMESPACE docs/reports/rawdata || [[ -n "$new_man" ]]; then
             echo "::error::Not up to date: run roxygen2::roxygenise() and/or update_rawdata_reports(render = FALSE) (or pre-commit run --hook-stage manual), then commit man/, NAMESPACE and the reports. ${new_man}"
             exit 1
           fi

@@ -11,8 +11,8 @@ gta_rawdata_cwp_format(data)
 the path to the CSV file.}
 }
 \value{
-The harmonized dataset (data frame), as written by the geoflow action
-(cwp_format/action_cwp_format.R).
+The harmonized dataset (data frame), as written by the geoflow action of the raw
+datasets (workflow/actions/harmonise_raw_dataset.R).
 }
 \description{
 This function preprocesses catch data for harmonization, including renaming columns, converting data types,

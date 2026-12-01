@@ -130,10 +130,8 @@ gta_create_levels <- function(harmonised, files = character(0), options = gta_de
   # Harmonised and public versions written as the workflow does; the public
   # one is the output of the level
   write_outputs <- function(dataset, id) {
-    out <- gta_dataset_outputs(dataset)
-    readr::write_csv(out$harmonized, file.path("data", paste0(id, "_harmonized.csv")))
-    readr::write_csv(out$public, file.path("data", paste0(id, "_public.csv")))
-    file.copy(file.path("data", paste0(id, "_public.csv")), file.path(outputs_dir, paste0(id, ".csv")), overwrite = TRUE)
+    out <- gta_write_dataset_outputs(dataset, id, "data")
+    file.copy(out$files[["public"]], file.path(outputs_dir, paste0(id, ".csv")), overwrite = TRUE)
     out$public
   }
   `%||%` <- function(x, y) if (is.null(x)) y else x

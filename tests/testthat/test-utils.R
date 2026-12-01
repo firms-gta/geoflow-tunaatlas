@@ -19,6 +19,19 @@ test_that("gta_dataset_outputs() formats the harmonised and public versions", {
   expect_identical(out$temporal_extent, "2020-04-01/2020-04-30")
 })
 
+test_that("gta_write_dataset_outputs() writes <id>_harmonized.csv and <id>_public.csv", {
+  d <- data.frame(source_authority = "IOTC", species = "YFT", time_start = "2020-04-01",
+                  time_end = "2020-04-30", geographic_identifier = 6100000, measurement_unit = "t",
+                  measurement_value = 1, other = "x")
+  dir <- tempfile(); dir.create(dir)
+  out <- gta_write_dataset_outputs(d, "my_id", dir)
+  expect_identical(unname(out$files), file.path(dir, c("my_id_harmonized.csv", "my_id_public.csv")))
+  expect_true(all(file.exists(out$files)))
+  public <- readr::read_csv(out$files[["public"]], show_col_types = FALSE)
+  expect_identical(names(public), names(out$public))
+  expect_true("other" %in% names(readr::read_csv(out$files[["harmonized"]], show_col_types = FALSE)))
+})
+
 test_that("gta_require_con() stops with a clear message without connection", {
   expect_error(gta_require_con(NULL, "This branch"), "needs a connection to the Tuna Atlas database")
 })

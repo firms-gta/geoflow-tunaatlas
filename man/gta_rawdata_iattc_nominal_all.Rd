@@ -10,8 +10,8 @@ gta_rawdata_iattc_nominal_all(data)
 \item{data}{The raw dataset: a data frame, or the path to the file.}
 }
 \value{
-The harmonized dataset (data frame), as written by the geoflow action
-(iattc/nominal/all/action_iattc_nominal_all.R).
+The harmonized dataset (data frame), as written by the geoflow action of the raw
+datasets (workflow/actions/harmonise_raw_dataset.R).
 }
 \description{
 This function harmonizes the IATTC nominal catch datasets,

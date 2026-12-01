@@ -10,8 +10,8 @@ gta_rawdata_ccsbt_catch_ll(data)
 \item{data}{The raw dataset: a data frame, or the path to the file.}
 }
 \value{
-The harmonized dataset (data frame), as written by the geoflow action
-(ccsbt/catch/ll/action_ccsbt_catch_ll.R).
+The harmonized dataset (data frame), as written by the geoflow action of the raw
+datasets (workflow/actions/harmonise_raw_dataset.R).
 }
 \description{
 This function harmonizes CCSBT Longline catch datasets for integration into the Tuna Atlas database, ensuring data compliance with specified format requirements.

@@ -4,7 +4,7 @@
 #' loads the level 0 dataset (file in data/, or Zenodo), runs the core function
 #' gta_level1() (R/level1.R: unit conversion and optional
 #' filtering/aggregation), then writes the outputs and declares the resources
-#' (process_and_aggregate_dataset()).
+#' (write_entity_outputs(), workflow/helpers).
 #'
 #' @param action Geoflow action object containing options.
 #' @param entity Geoflow entity object.
@@ -28,9 +28,7 @@ create_level1_catch <- function(action, entity, config) {
     log_info(sprintf("LEVEL %s => STEP %s: %s", level, step, msg))
   }
   
-  url_scripts_generation <- here::here("R/tunaatlas_scripts/generation")
-  
-  source(file.path(url_scripts_generation, "process_and_aggregate_dataset.R"))
+  source(here::here("workflow/helpers/write_entity_outputs.R"))
   
   
   # Options ----------------------------------------------------------------
@@ -130,30 +128,7 @@ create_level1_catch <- function(action, entity, config) {
   stepLogger(1, stepnumber, "Process and aggregate Level 1 dataset")
   stepnumber <- stepnumber + 1
   
-  process_and_aggregate_dataset(
-    georef_dataset,
-    entity,
-    config,
-    opts,
-    columns_to_keep = c(
-      "source_authority",
-      "species",
-      "gear_type",
-      "fishing_fleet",
-      "fishing_mode",
-      "time_start",
-      "time_end",
-      "year",
-      "month",
-      "quarter",
-      "geographic_identifier",
-      "measurement_unit",
-      "measurement_value",
-      "measurement_type",
-      "measurement_processing_level",
-      "measurement"
-    )
-  )
+  write_entity_outputs(georef_dataset, entity, config, opts)
   
   log_info("End: Level 1 Tuna Atlas dataset has been created.")
   

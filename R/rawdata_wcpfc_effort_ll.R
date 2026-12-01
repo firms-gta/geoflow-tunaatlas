@@ -12,8 +12,8 @@
 #' \code{convertDSD_wcpfc_nc()} for other specific conversions within WCPFC datasets.
 #'
 #' @param data The raw dataset: a data frame, or the path to the file.
-#' @return The harmonized dataset (data frame), as written by the geoflow action
-#'   (wcpfc/effort/ll/action_wcpfc_effort_ll.R).
+#' @return The harmonized dataset (data frame), as written by the geoflow action of the raw
+#'   datasets (workflow/actions/harmonise_raw_dataset.R).
 #' @export
 gta_rawdata_wcpfc_effort_ll <- function(data) {
   

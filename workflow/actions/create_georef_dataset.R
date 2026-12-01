@@ -42,18 +42,8 @@ create_georef_dataset <- function(action, entity, config) {
   sapply(packages, install_and_load)
   
   stepnumber <- 1
-  #scripts
-  url_scripts_create_own_tuna_atlas <- here::here("R/tunaatlas_scripts/generation")
-  
-  # Retrieve data from zenodo 
-  
-  #for level 0 - FIRMS
-  source(here::here("R/tunaatlas_scripts/generation/get_rfmos_datasets_level0.R")) #modified for geoflow
-  source(file.path(url_scripts_create_own_tuna_atlas, "retrieve_nominal_catch.R")) #modified for geoflow
-  #for filtering if needed
-  
   # Process and aggregate final data 
-  source(here::here("R/tunaatlas_scripts/generation/process_and_aggregate_dataset.R"))
+  source(here::here("workflow/helpers/write_entity_outputs.R"))
   
   
   #for level 1 - FIRMS (candidate)
@@ -82,10 +72,7 @@ create_georef_dataset <- function(action, entity, config) {
   recap_each_step <- if (!is.null(opts$recap_each_step)) opts$recap_each_step else TRUE
   rm(res)
 
-  process_and_aggregate_dataset(georef_dataset, entity, config, opts, 
-                                columns_to_keep = c("source_authority", "species", "gear_type", "fishing_fleet", "fishing_mode",
-                                                    "time_start", "time_end", "year", "month", "quarter", "geographic_identifier", "measurement_unit", "measurement_value", "measurement_type",
-                                                    "measurement_processing_level", "measurement") ) 
+  write_entity_outputs(georef_dataset, entity, config, opts) 
   log_info("End: Your tuna atlas dataset has been created!")
   
   # Clean up

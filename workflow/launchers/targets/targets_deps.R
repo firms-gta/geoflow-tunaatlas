@@ -5,13 +5,13 @@
 #   * the JSON itself;
 #   * every file it names: entity CSVs, action scripts ("script": "../actions/..."),
 #     onstart/onend SQL;
-#   * every file named in those entity CSVs: generation scripts
-#     (action:...@./R/...R), code-list files (./data/..._code_lists.csv);
+#   * every file named in those entity CSVs: entity actions
+#     (action:...@./workflow/actions/...R), code-list files (./data/..._code_lists.csv);
 #     input data under data/GTA_2026/ only with include_data = TRUE (the
 #     outputs of other steps are linked explicitly in the pipeline instead);
 #   * every R file sourced by those scripts, including the
-#     file.path(url_scripts_create_own_tuna_atlas, "x.R") form, resolved by
-#     file name anywhere under R/ or workflow/.
+#     file.path(<folder variable>, "x.R") form, resolved by file name
+#     anywhere under R/ or workflow/.
 #
 # Used with format = "file": a change in any of these files re-runs the step.
 # Files are read only to look for other file names when they are small text
@@ -97,7 +97,7 @@ gta_launcher_deps <- function(root = ".") {
     "workflow/launchers/GTA_2026_creation.R",
     "workflow/launchers/workflow_helpers.R",
     "workflow/launchers/zenodo_helpers.R",
-    "R/tunaatlas_scripts/pre-harmonization/bootstrap_preharmo.R",
+    "workflow/setup/bootstrap_preharmo.R",
     "workflow/launchers/rename_job_folder.R",
     "workflow/launchers/running_time_of_workflow.R",
     "workflow/launchers/targets/targets_deps.R",

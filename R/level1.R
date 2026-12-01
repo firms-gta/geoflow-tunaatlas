@@ -50,8 +50,6 @@ gta_level1 <- function(georef_dataset,
                        keylevel0 = NULL,
                        recap_each_step = FALSE,
                        entity = NULL) {
-  url_scripts_generation <- here::here("R/tunaatlas_scripts/generation")
-
   # The step summaries (CWP.dataset::function_recap_each_step()) write the text
   # of the option expressions they are given: the options are kept in a list
   # named opts so that this text stays "opts$<option>", as in the geoflow action

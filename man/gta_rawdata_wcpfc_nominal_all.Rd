@@ -13,8 +13,8 @@ or the path to the CSV file.}
 \item{data_wcpo}{The WCPO nominal catch dataset (file XLS_WCPO_\if{html}{\out{<date>}}.csv), idem.}
 }
 \value{
-The harmonized dataset (data frame), as written by the geoflow action
-(wcpfc/nominal/all/action_wcpfc_nominal_all.R).
+The harmonized dataset (data frame), as written by the geoflow action of the raw
+datasets (workflow/actions/harmonise_raw_dataset.R).
 }
 \description{
 This function harmonizes WCPFC nominal catch datasets for integration into the Tuna Atlas database, ensuring data compliance with specified format requirements.

@@ -39,7 +39,7 @@
 # a run never deploys GitHub Pages.
 #
 # Checks: after level 2, the georeferenced catch is compared with the nominal
-# catch after each level 2 processing step (R/tunaatlas_scripts/checks, step
+# catch after each level 2 processing step (workflow/checks, step
 # "reports" of the launcher); plots on the index page. Skipped with checks=false.
 #
 # Testing a branch other than dev/master: its image must exist first, run
