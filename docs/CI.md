@@ -91,12 +91,16 @@ To run the code of another branch, use its image: `image_tag` picks it and
 gh workflow run reports.yml --ref dev -f image_tag=latest -f label=master -f checks=false
 ```
 
-The datasets are produced by the code of `master` (image `latest`), the
+The datasets are produced by the code of `master` (image `latest`); the
+reports, the summary and the comparison are made by the code of `dev`, with the
+image of the `dev` commit (its packages, e.g. CWP.dataset, may be newer). The
 summary is archived as a run of `master` (commit read from the label
-`org.opencontainers.image.revision` of the image) and compared with the last
-archived run, the one of `dev`. The checks are skipped: the `reports` step of
-older images does not have the options they need. Such a run does not deploy
-GitHub Pages; without `label` it archives nothing.
+`org.opencontainers.image.revision` of the image `latest`) and compared with
+the last archived run, the one of `dev`. The checks are skipped: the `reports`
+step of older images does not have the options they need. Such a run does not
+deploy GitHub Pages; without `label` it archives nothing. If the datasets of
+such a run are kept but its reports failed, add `-f datasets_from_run=<run id>`
+to redo only the reports, the summary and the comparison.
 
 To compare two runs already archived, e.g. `dev` with `master` before a
 release, without running anything (a few minutes):
