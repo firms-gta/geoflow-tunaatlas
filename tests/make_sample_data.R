@@ -8,7 +8,7 @@ dst <- here::here("tests/sample_data")
 
 unlink(dst, recursive = TRUE)
 
-set.seed(42)  #: même échantillon à chaque exécution
+set.seed(42)  # same sample at every run
 
 pick <- function(x_len, n) sort(sample(seq_len(x_len), min(n, x_len)))
 
@@ -33,7 +33,7 @@ head_file <- function(f, out) {
     writexl::write_xlsx(l, out)
     
   } else {
-    message("Copié tel quel : ", f)
+    message("Copied as is: ", f)
     file.copy(f, out)
   }
 }
@@ -41,7 +41,7 @@ files <- list.files(src, recursive = FALSE, full.names = TRUE)
 for (f in files) {
   out <- file.path(dst, basename(f))
   if (dir.exists(f)) {
-    dir.create(out, recursive = TRUE, showWarnings = FALSE)   # dossier vide, sans contenu, necessite de relancer workflow depuis rawdata
+    dir.create(out, recursive = TRUE, showWarnings = FALSE)   # empty folder: the workflow must be run again from rawdata
     file.create(file.path(out, ".gitkeep"))
   } else {
     dir.create(dirname(out), recursive = TRUE, showWarnings = FALSE)

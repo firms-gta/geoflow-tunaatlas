@@ -7,7 +7,7 @@ trfmos <- c("ccsbt", "iattc", "iotc", "iccat", "wcpfc")
 files <- drive_ls(as_id(parent_folder_id))
 
 if (nrow(files) == 0) {
-  stop("Aucun fichier trouvé dans le dossier Google Drive.")
+  stop("No file found in the Google Drive folder.")
 }
 
 recent_files <- files[ymd_hms(files$drive_resource[[1]]$modifiedTime) > (Sys.time() - months(2)), ]
@@ -32,15 +32,15 @@ for (trfmo in trfmos) {
       if (!is.na(file_id)) {
         tryCatch({
           drive_cp(as_id(file_id), path = as_id(new_folder$id))
-          message(paste("Copie réussie :", file_name, "->", folder_name))
+          message(paste("Copied:", file_name, "->", folder_name))
         }, error = function(e) {
-          message(paste("Erreur lors de la copie de :", file_name, "->", folder_name))
+          message(paste("Error while copying:", file_name, "->", folder_name))
         })
       }
     }
   } else {
-    message(paste("Aucun fichier récent pour", trfmo))
+    message(paste("No recent file for", trfmo))
   }
 }
 
-message("Copie des fichiers terminée.")
+message("Files copied.")

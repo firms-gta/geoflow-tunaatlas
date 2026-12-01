@@ -33,7 +33,7 @@ getToken <- function(user, pwd, context) {
 pwd <- askForPassword("Password to login")
 at <- getToken(user, pwd, context)
 
-# Template request (sans guillemets dans name)
+# Template request (no quotes in name)
 request <- fromJSON('{
   "inputs":{
     "ccpimage":"ghcr.io/firms-gta/geoflow-tunaatlas-netcdf-creation-method:sha-0c0fa52fff3b",
@@ -121,7 +121,7 @@ for (sp in species_vec) {
     next
   }
   
-  # Autres erreurs → attendre aussi
+  # Other errors -> wait too
   cat("Species", sp, "->", sc, "waiting & retrying...\n")
   Sys.sleep(5)
 }
@@ -137,23 +137,23 @@ print(jobs)
 library(fs)
 library(stringr)
 
-## --- Paramètres ---
+## --- Settings ---
 src_root  <- "~/workspace/CCP/outputs/Clone_of_TunaAtlas_NetCDF_export_(unit_×_resolution)_New_image_EDITO__v._1.0.2"
 dest_root <- "~/workspace/CCP/outputs/ALL_MERGED"
 
-# Crée le dossier de destination (sans toucher aux permissions)
+# Destination folder (permissions left as they are)
 dir.create(dest_root, recursive = TRUE, showWarnings = FALSE)
 
 # Dossiers outputs, outputs(1), outputs(2)...
 out_dirs <- list.dirs(src_root, recursive = FALSE, full.names = TRUE)
 out_dirs <- out_dirs[grepl("^outputs(\\(\\d+\\))?$", basename(out_dirs))]
 
-# Tous les .nc (récursif dans chaque dossier)
+# All the .nc files (recursive in each folder)
 nc_files <- unlist(lapply(out_dirs, function(d) {
   list.files(d, pattern = "\\.nc$", recursive = TRUE, full.names = TRUE)
 }), use.names = FALSE)
 
-# Parser unit + res depuis le nom : *_<unit>_<res>.nc (res = 1deg/5deg)
+# unit and res parsed from the name: *_<unit>_<res>.nc (res = 1deg/5deg)
 parse_unit_res <- function(filename) {
   m <- regexec("_([A-Za-z0-9]+)_(\\ddeg)\\.nc$", filename)
   mm <- regmatches(filename, m)[[1]]
@@ -161,7 +161,7 @@ parse_unit_res <- function(filename) {
   list(unit = mm[2], res = mm[3])
 }
 
-# Renommer si doublon
+# Rename if duplicated
 unique_dest_path <- function(dest_path) {
   if (!file.exists(dest_path)) return(dest_path)
   

@@ -1,5 +1,5 @@
-# Corrige geometa::GMLUnitDefinition$buildFrom() (unité NA ou non scalaire).
-# Idempotent : peut être sourcé plusieurs fois sans empiler les remplacements.
+# Fixes geometa::GMLUnitDefinition$buildFrom() (NA or non-scalar unit).
+# Idempotent: can be sourced several times without stacking the replacements.
 if (requireNamespace("geometa", quietly = TRUE)) {
   local({
     GMLUD <- geometa::GMLUnitDefinition
@@ -11,7 +11,7 @@ if (requireNamespace("geometa", quietly = TRUE)) {
       }
       attr(patched, "gta_patched") <- TRUE
       GMLUD$buildFrom <- patched
-      message("[patch] geometa::GMLUnitDefinition$buildFrom() patché (garde-fou NA/non-scalaire).")
+      message("[patch] geometa::GMLUnitDefinition$buildFrom() patched (NA/non-scalar guard).")
     }
   })
 }

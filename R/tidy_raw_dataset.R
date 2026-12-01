@@ -79,7 +79,7 @@ gta_tidy_raw_dataset <- function(dataset, opts = list(), nominal = FALSE,
       # montly if :
       # - time_start = first day month
       # - time_end = dernier day same month mois
-      # - et time_end >= time_start
+      # - and time_end >= time_start
       ts <- as.Date(time_start)
       te <- as.Date(time_end)
       

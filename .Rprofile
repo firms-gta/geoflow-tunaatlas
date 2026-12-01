@@ -5,9 +5,9 @@ if (!nzchar(Sys.getenv("RENV_PATHS_LIBRARY"))) Sys.setenv(RENV_PATHS_LIBRARY = "
 source("renv/activate.R")
 options(knitr.duplicate.label = "allow")
 
-# Correctif en mémoire de geometa::GMLUnitDefinition$buildFrom() (unité NA ou
-# non scalaire). Il doit être rechargé à chaque session : l'appliquer au build
-# de l'image ne suffit pas. Idempotent.
+# In-memory fix of geometa::GMLUnitDefinition$buildFrom() (NA or non-scalar
+# unit). It must be reloaded in every session: applying it when the image is
+# built is not enough. Idempotent.
 if (file.exists("docker/patches/patch-geometa.R")) {
   try(source("docker/patches/patch-geometa.R"), silent = TRUE)
 }

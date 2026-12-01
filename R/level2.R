@@ -76,7 +76,7 @@ gta_georef_level2 <- function(georef_dataset, opts, con = NULL, files = characte
   # WCPFC: Keep data starting from 1952.
   # IATTC: Keep data starting from 1957.
   # CCSBT: Keep all data, although years 2017 and 2020 have missing months, likely due to no fishing activity rather than missing data.
-  # Étape 1 : extraire les années complètes dans chaque dataset
+  # Step 1: complete years of each dataset
   get_complete_years <- function(data, date_col_start = "time_start", date_col_end = "time_end") {
     data %>%
       dplyr::select(.data[[date_col_start]],.data[[date_col_end]], source_authority) %>%
@@ -97,30 +97,30 @@ gta_georef_level2 <- function(georef_dataset, opts, con = NULL, files = characte
   message(sprintf("Begin common years nom georef %s", Sys.time()))  # Log after processing
   # qs::qsave(georef_dataset,"data/georef_dataset_test_debug.qs")
   # qs::qsave(nominal_catch,"data/nominal_catch_test_debug.qs")
-  # Appliquer aux deux datasets
+  # Applied to both datasets
   complete_years_georef <- get_complete_years(georef_dataset %>% dplyr::ungroup())
   complete_years_nominal <- get_complete_years(nominal_catch%>% dplyr::ungroup())
 
-  # Intersection des années complètes
+  # Intersection of the complete years
   common_complete_years <- inner_join(
     complete_years_georef,
     complete_years_nominal,
     by = c("source_authority", "year")
   )
 
-  # Pour chaque source_authority, garder la plus ancienne année commune complète
+  # For each source_authority, the oldest complete year common to both
   threshold_years <- common_complete_years %>%
     dplyr::group_by(source_authority) %>%
     dplyr::summarise(min_complete_year = min(year), .groups = "drop")
 
-  # Filtrer les deux jeux de données à partir de cette année
+  # Both datasets filtered from that year
   georef_dataset <- georef_dataset %>% dplyr::ungroup() %>%
     dplyr::mutate(year = year(time_start)) %>%
     dplyr::left_join(threshold_years, by = "source_authority") %>%
     dplyr::filter(year >= min_complete_year) %>%
-    dplyr::select(-year, -min_complete_year) %>% # et ajouter la colonne geographic_identifier_to_nominal
+    dplyr::select(-year, -min_complete_year) %>% # and add the column geographic_identifier_to_nominal
     dplyr::left_join(geographic_identifier_to_nominal , by = c("geographic_identifier" = "code", "source_authority")) %>% 
-    dplyr::mutate(geographic_identifier_nom = source_authority) # on met un hotfix car pa le temsp de m'en occuper
+    dplyr::mutate(geographic_identifier_nom = source_authority) # hotfix, no time to handle it properly yet
 
   nominal_catch <- nominal_catch %>% dplyr::ungroup() %>%
     dplyr::mutate(year = year(time_start)) %>%
@@ -142,7 +142,7 @@ gta_georef_level2 <- function(georef_dataset, opts, con = NULL, files = characte
   if(DATASET_LEVEL >= 2){ #with this condition code will be run to deal with dataset level 2
     
     nominal_catch <- nominal_catch %>% dplyr::rename(geographic_identifier_nom = geographic_identifier) %>% 
-      dplyr::mutate(geographic_identifier_nom = source_authority) #seee ligne 630, on met tout en WCPFC
+      dplyr::mutate(geographic_identifier_nom = source_authority) # see line 630, everything set to WCPFC
     
     stepLogger(level = 2, step = stepnumber, "Extract and load IRD Level 1 gridded catch data input")
     stepnumber <<- stepnumber + 1
@@ -248,7 +248,7 @@ gta_georef_level2 <- function(georef_dataset, opts, con = NULL, files = characte
           raising_dimensions=x_raising_dimensions
           df_rf$measurement_unit=NULL
         }
-        # idee raise only les donnees qui sont que en tonnes
+        # idea: raise only the data that are in tonnes only
         
         if(opts$upgrading_nominal_on_georef){
           
@@ -261,7 +261,7 @@ gta_georef_level2 <- function(georef_dataset, opts, con = NULL, files = characte
           strata_cols_updated <- c("gear_type", "species", "year", "source_authority",
                                    "fishing_fleet", "geographic_identifier_nom", "fishing_mode")
           message(paste("Time before specifying nom:", Sys.time()))
-          # on spécifie deux fois comme ça ça converge direct
+          # given twice so that it converges at once
           step_order_updated <-  c("fishing_mode", "gear_type", "fishing_fleet")
           
           strata_cols_updated <- setdiff(strata_cols_updated, step_order_updated)
@@ -273,7 +273,7 @@ gta_georef_level2 <- function(georef_dataset, opts, con = NULL, files = characte
             #                                              logger = function(msg) {
             #                                                cat("[Specify] ", msg, "\n")
             #                                              })
-            # # on spécifie deux fois comme ça ça converge direct
+            # # given twice so that it converges at once
             # nominal_catch <- specify_nominal_with_georef(nominal_catch,
             #                                              georef_dataset,
             #                                              strata_cols   = strata_cols_updated ,
@@ -287,8 +287,8 @@ gta_georef_level2 <- function(georef_dataset, opts, con = NULL, files = characte
 # Decrease precision of nominal as sometimes (mainly for WCPFC) th --------
 
             # for each year, checking all the values of all dimensions of georef and nominal, if some appears only in nominal, we convert it to NEI, UNK or 99.9 
-            # le probleme c'est par exemple si du georef a été mis en UNK mais correspond à un FF qui est dans nominal (ex JPN pour WCPFC, certaines captures en UNK et d'autres en JPN, 
-            # quand on fera le raising, ces UNK seront augmentées sur le UNK nominal et pas sur le JPN nominal mais je suis pas sûr qu'on puisse y faire grand chose'
+            # the problem: georef data set to UNK may match a fleet present in the nominal (e.g. JPN for WCPFC, some catch in UNK and some in JPN);
+            # the raising then raises these UNK on the nominal UNK, not on the nominal JPN, and there may not be much to do about it
             # decrease_precision_of_nominal_with_georef <- nominal_catch
             
             
@@ -303,8 +303,8 @@ gta_georef_level2 <- function(georef_dataset, opts, con = NULL, files = characte
         
 # We create the group of sharks for IATTC has there is no detail o -------- see analyses/analyse_BIL_Sharks.R for more details
         # Hardcoded ffrom data review detected by humans
-        # En cas de non mapping, on regarde les strates ou il n'y pas dambiguite car par exemple un gear existe uniquement en georef et on fait un choix facile pour cette strate
-        # (exemple mettre en 99.9), et on le code a la main. Pour le reste, on a le score qui calcule une probabilite de mapping avec une autre strate
+        # Without mapping, the strata without ambiguity (e.g. a gear that exists only in the georef) get an easy choice (e.g. 99.9),
+        # coded by hand. For the others, a score gives the probability of the mapping with another stratum
         
         recode_gears <- function(gear_type, source_authority) {
           out <- gear_type
@@ -316,7 +316,7 @@ gta_georef_level2 <- function(georef_dataset, opts, con = NULL, files = characte
           out[idx] <- "99.9"
           
           out
-        } # a voir si on garde ca ou plutot le mapping
+        } # to decide: keep this, or rather the mapping
         
         recode_group_species <- function(species, source_authority) {
           out <- species
@@ -453,29 +453,29 @@ gta_georef_level2 <- function(georef_dataset, opts, con = NULL, files = characte
         full_dims <- c("gear_type", "species", "year", "source_authority",
                        "fishing_fleet", "geographic_identifier_nom", "fishing_mode")
         
-        # a verif si group gears est vraiment utile il a pas tant lair
-        # l'iterative est plus utile parce que on remape la donnee
-        dim_sets_raw <- list( # avec le cahngement majeur de gestion des inconnus georef/nom seuls les deux premières étapes sont utiles/utilisees
+        # to check whether group_gears is really useful, it does not seem so
+        # the iterative mapping is more useful, as the data are mapped again
+        dim_sets_raw <- list( # since the handling of the unknown values georef/nominal changed, only the first two steps are useful/used
           full_dims,
           setdiff(full_dims, "fishing_mode"),
-          # c("group_gears",setdiff(full_dims, "gear_type")), # pas util
+          # c("group_gears",setdiff(full_dims, "gear_type")), # not useful
           setdiff(full_dims, "geographic_identifier_nom"), # could be removed ? or not
           setdiff(full_dims, c("gear_type")), # usefull for gear_type on 99.9, need to be kept
           setdiff(full_dims, c("gear_type", "geographic_identifier_nom")), # usefull for sharks IATTC
           setdiff(full_dims, c("fishing_fleet")),
-          # c("group_gears", setdiff(full_dims, c("fishing_mode", "gear_type", "geographic_identifier_nom"))), # on rajoute geographic_identifier_nom car prblm conversion données WCPFC marlins lately # pas utile
-          c(setdiff(full_dims, c("fishing_mode", "gear_type", "geographic_identifier_nom"))), # on test
+          # c("group_gears", setdiff(full_dims, c("fishing_mode", "gear_type", "geographic_identifier_nom"))), # geographic_identifier_nom added because of a conversion problem of the WCPFC marlin data lately # not useful
+          c(setdiff(full_dims, c("fishing_mode", "gear_type", "geographic_identifier_nom"))), # being tested
           setdiff(full_dims, c("fishing_mode", "fishing_fleet", "geographic_identifier_nom")),
-          # c("group_gears",setdiff(full_dims, c("gear_type", "fishing_fleet", "geographic_identifier_nom"))), # pas utile
-          setdiff(full_dims, c("gear_type", "fishing_fleet", "geographic_identifier_nom")), # fais des truc un peu de zinzin, augmente beaucoup les georef sup nom, en gros c'est vraiment on augmente sur toute l'espece sans engin pays ou quoi
-          # masi ca devrait pas parce quon augmente plus les choses qui ont deja ete augmentee avant
-          # c("group_gears",setdiff(full_dims, c("fishing_mode", "gear_type", "fishing_fleet", "geographic_identifier_nom"))), # mais celui là utile donc group_gears c'est intéressant au moins une fois # update apparemment ca l'est plus
+          # c("group_gears",setdiff(full_dims, c("gear_type", "fishing_fleet", "geographic_identifier_nom"))), # not useful
+          setdiff(full_dims, c("gear_type", "fishing_fleet", "geographic_identifier_nom")), # does strange things, increases a lot the georef above nominal: it raises on the whole species, without gear or country
+          # but it should not, as the things already raised before are not raised again
+          # c("group_gears",setdiff(full_dims, c("fishing_mode", "gear_type", "fishing_fleet", "geographic_identifier_nom"))), # but this one is useful, so group_gears is interesting at least once # update: apparently not any more
           setdiff(full_dims, c("fishing_mode", "gear_type", "fishing_fleet", "geographic_identifier_nom"))
-          # setdiff(full_dims, c("fishing_mode", "gear_type", "fishing_fleet", "geographic_identifier_nom")) # la dernière is the same but do_not_raise_perfectly_compatible_but_unknown_data is to true
-          # on lenleve parce que ça cree vraiment beaucou de georefsup nom surtout bcp sur des especes majeures, 
-          # on rajotue donc la dernière mais en faisant augmenter juste les UNK 
+          # setdiff(full_dims, c("fishing_mode", "gear_type", "fishing_fleet", "geographic_identifier_nom")) # the last one is the same but with do_not_raise_perfectly_compatible_but_unknown_data = TRUE
+          # removed because it creates a lot of georef above nominal, mostly on major species,
+          # so the last one is added back, raising only the UNK
           # full_dims,
-          # full_dims # et on rajoute encore full dims mais avec la décraoissance si sup ? sauf si déjà sup ? non on enlève ça cré trop baisse on revient aux niveaux d'avant level 1
+          # full_dims # and full_dims again, with the decrease when above? unless already above? no, removed: too much decrease, back to the values before level 1
         ) # attena
         
         dim_sets_raw <- lapply(dim_sets_raw, use_groups)

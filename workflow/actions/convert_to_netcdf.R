@@ -261,7 +261,7 @@ convert_to_netcdf = function(action, config, entity, uploadgoogledrive = TRUE){
     gridDimInd_InTab <- res_dimensions_and_variables[ , cols ]}
     gridDimInd_InTab <- gsub(' ','',gridDimInd_InTab)
     # for(i in 1:nrow(gridDimInd2)){
-    #   log_info(paste('couche ',i,' sur ',nrow(gridDimInd2),sep=''))
+    #   log_info(paste('layer ',i,' of ',nrow(gridDimInd2),sep=''))
     #   tot <- unlist(as.vector(lapply(gridDimInd2[i,], as.character)))
     #   resTD <- res_dimensions_and_variables[which(gridDimInd_InTab %in% paste0(tot,collapse='_')),]
     #   if(!is.null(sp_resolution)){
@@ -551,7 +551,7 @@ convert_to_netcdf = function(action, config, entity, uploadgoogledrive = TRUE){
   }
   
   # dataset_groupped <- dataset %>% dplyr::group_by(species)# %>% dplyr::slice_head(n = 1000) %>% dplyr::filter(species%in% c("YFT", "ALB", "SKJ", "SBF", "BET"))
-  #########!!!! 1.2 execution de la fonction pour transformer les données en Netcdf
+  #########!!!! 1.2 run of the function that converts the data to NetCDF
   
   # start_time <- Sys.time()
   # 

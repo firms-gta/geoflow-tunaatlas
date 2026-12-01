@@ -82,7 +82,7 @@ load_dataset <- function(action,entity, config){
 
   if (!is.null(save_local_path)) {
     
-    # Si c'est un dossier on fabrique un nom de fichier
+    # For a folder, a file name is built
     if (dir.exists(save_local_path) || grepl("/$", save_local_path)) {
       save_local_path <- file.path(
         save_local_path,
@@ -485,15 +485,15 @@ load_dataset <- function(action,entity, config){
     dbSendQuery(con,paste0("UPDATE metadata.metadata SET spatial_coverage='",sp_extent,"' WHERE identifier='",InputMetadataset$identifier,"'"))
     
     # metadata_mapping
-    # 1) dataset-codelists (le dataset x utilise les codelist x,y,z) 
+    # 1) dataset-codelists (dataset x uses the code lists x,y,z)
     for (i in 1:nrow(df_codelists_input)){
       id_metadata_code_list<-dbGetQuery(con,paste0("SELECT id_metadata from metadata.metadata where identifier='",df_codelists_input$code_list_identifier[i],"'"))
       if(nrow(id_metadata_code_list)){
         dbSendQuery(con, paste0("INSERT INTO metadata.metadata_mapping(metadata_mapping_id_from, metadata_mapping_id_to) VALUES (", PK_metadata, ",", id_metadata_code_list, ") ON CONFLICT (metadata_mapping_id_from, metadata_mapping_id_to) DO UPDATE SET metadata_mapping_id_from = EXCLUDED.metadata_mapping_id_from, metadata_mapping_id_to = EXCLUDED.metadata_mapping_id_to"))
       }
     }
-    # 2) dataset-mappings (le dataset x utilise les mappings x,y,z) -> PAS ENCORE GERE
-    # 3) dataset-dataset  (le dataset x utilise les dataset x,y,z) -> PAS ENCORE GERE
+    # 2) dataset-mappings (dataset x uses the mappings x,y,z) -> NOT HANDLED YET
+    # 3) dataset-dataset  (dataset x uses the datasets x,y,z) -> NOT HANDLED YET
     
     
   }

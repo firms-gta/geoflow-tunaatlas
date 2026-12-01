@@ -48,7 +48,7 @@ gta_georef_level0 <- function(files, opts, con = NULL, entity = NULL, recap_each
   if (opts$fact == "effort") {
     rawdata$iattc_ps_raise_flags_to_schooltype <- opts$iattc_ps_raise_flags_to_schooltype
   }
-  # 1) Charger chaque dataset
+  # 1) Load each dataset
   datasets_list <- lapply(
     c("IOTC", "WCPFC", "CCSBT", "ICCAT", "IATTC"),
     gta_rfmo_dataset_level0,
@@ -72,7 +72,7 @@ gta_georef_level0 <- function(files, opts, con = NULL, entity = NULL, recap_each
     if (length(extra_vs_ref))   { cat("Extra vs ref:\n");   print(extra_vs_ref)   }
   }
   
-  # 3) rbind dans un autre objet (option: fill si pas mêmes colonnes)
+  # 3) rbind into another object (option: fill when the columns differ)
   dataset <- do.call(rbind, datasets_list)
   
   dataset$time_start <-
