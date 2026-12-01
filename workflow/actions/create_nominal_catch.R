@@ -48,8 +48,6 @@ function(action, entity, config){
     require(readr)
   }
 
-  url_scripts_create_own_tuna_atlas <- here::here("./R/tunaatlas_scripts/generation")
-
   if(from_repo){
     nominal_catch <-
       readr::read_csv("~/firms-gta/geoflow-tunaatlas/data/global_nominal_catch_firms_level0_harmonized.csv",
@@ -68,7 +66,7 @@ function(action, entity, config){
                                        recap_each_step = recap_each_step)
   }
   #final step
-  source(file.path(url_scripts_create_own_tuna_atlas, "process_and_aggregate_dataset.R"))
+  source(here::here("workflow/helpers/process_and_aggregate_dataset.R"))
   process_and_aggregate_dataset(nominal_catch, entity, config, opts, 
                                 columns_to_keep = c("source_authority", "species", "gear_type", "fishing_fleet", "fishing_mode", "time_start", "time_end", "year", "month", "quarter", "geographic_identifier", "measurement_unit", "measurement_value", 
                                                     "measurement", "measurement_type", "measurement_processing_level"))

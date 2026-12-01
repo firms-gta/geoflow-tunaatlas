@@ -42,18 +42,8 @@ create_georef_dataset <- function(action, entity, config) {
   sapply(packages, install_and_load)
   
   stepnumber <- 1
-  #scripts
-  url_scripts_create_own_tuna_atlas <- here::here("R/tunaatlas_scripts/generation")
-  
-  # Retrieve data from zenodo 
-  
-  #for level 0 - FIRMS
-  source(here::here("R/tunaatlas_scripts/generation/get_rfmos_datasets_level0.R")) #modified for geoflow
-  source(file.path(url_scripts_create_own_tuna_atlas, "retrieve_nominal_catch.R")) #modified for geoflow
-  #for filtering if needed
-  
   # Process and aggregate final data 
-  source(here::here("R/tunaatlas_scripts/generation/process_and_aggregate_dataset.R"))
+  source(here::here("workflow/helpers/process_and_aggregate_dataset.R"))
   
   
   #for level 1 - FIRMS (candidate)

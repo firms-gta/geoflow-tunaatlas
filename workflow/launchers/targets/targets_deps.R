@@ -10,8 +10,8 @@
 #     input data under data/GTA_2026/ only with include_data = TRUE (the
 #     outputs of other steps are linked explicitly in the pipeline instead);
 #   * every R file sourced by those scripts, including the
-#     file.path(url_scripts_create_own_tuna_atlas, "x.R") form, resolved by
-#     file name anywhere under R/ or workflow/.
+#     file.path(<folder variable>, "x.R") form, resolved by file name
+#     anywhere under R/ or workflow/.
 #
 # Used with format = "file": a change in any of these files re-runs the step.
 # Files are read only to look for other file names when they are small text

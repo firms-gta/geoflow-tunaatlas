@@ -28,9 +28,7 @@ create_level1_catch <- function(action, entity, config) {
     log_info(sprintf("LEVEL %s => STEP %s: %s", level, step, msg))
   }
   
-  url_scripts_generation <- here::here("R/tunaatlas_scripts/generation")
-  
-  source(file.path(url_scripts_generation, "process_and_aggregate_dataset.R"))
+  source(here::here("workflow/helpers/process_and_aggregate_dataset.R"))
   
   
   # Options ----------------------------------------------------------------

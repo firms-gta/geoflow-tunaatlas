@@ -940,7 +940,7 @@ run_gta_workflow <- function(steps_to_run = c("rawdata"),
     # 1. Totals of the nominal catch (after its SBF filter) compared with the
     # totals of each level 2 processing step
     done <- tryCatch({
-      source(here::here("R/tunaatlas_scripts/checks/plot_diffs_from_nominal_files.R"))
+      source(here::here("workflow/checks/plot_diffs_from_nominal_files.R"))
       nominal_sums <- file.path(job_entities(tunaatlas_nominal_path)[1],
                                 "Markdown/Filtering_SBF_data")
       comparisons <- c(
@@ -975,7 +975,7 @@ run_gta_workflow <- function(steps_to_run = c("rawdata"),
     # 2. Share of the strata where georeferenced catch > nominal catch, after
     # each level 2 processing step, for every level 2 entity
     done <- tryCatch({
-      source(here::here("R/tunaatlas_scripts/checks/check_georef_vs_nominal_entity.R"))
+      source(here::here("workflow/checks/check_georef_vs_nominal_entity.R"))
       for (entity_dir in job_entities(tunaatlas_level2_catch_path)) {
         res <- run_analysis(entity_dir, use_cache = reports_use_cache)
         out <- file.path(reports_dir, paste0("check_georef_vs_nominal_", basename(entity_dir)))

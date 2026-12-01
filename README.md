@@ -111,8 +111,8 @@ date with its function) and a sample of its data. Details:
 geoflow-tunaatlas/
 ├── gta.sh               # the four commands above
 ├── DESCRIPTION, NAMESPACE, R/*.R, man/   # the gta R package (business logic)
-├── R/tunaatlas_scripts/ # geoflow actions and reports of the raw datasets, other scripts
-├── workflow/            # geoflow side: launchers, actions, PostGIS, NetCDF
+├── R/tunaatlas_scripts/ # geoflow actions and reports of the raw datasets (outside the package)
+├── workflow/            # geoflow side: launchers, actions and their helpers, checks, PostGIS, NetCDF
 ├── config/              # declarative only: geoflow JSON, entity tables, SQL
 ├── tests/               # testthat tests (tests/testthat), control and sample data
 ├── data/                # static reference data

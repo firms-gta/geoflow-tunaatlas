@@ -2,7 +2,7 @@
 #'
 #' Converts the measures of a georeferenced dataset (catch in number of fish,
 #' or effort units) with a table of conversion factors, through convert_units()
-#' (R/tunaatlas_scripts/generation/convert_units.R). When the code lists were
+#' (R/convert_units.R). When the code lists were
 #' not mapped, the gears (and the effort units) are first mapped to the code
 #' lists of the conversion factors, from the mappings of the database.
 #'

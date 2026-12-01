@@ -149,7 +149,7 @@ RUN bash workflow/setup/fetch_fdi.sh --no-git
 # --- Project code (after the restore: a script change keeps the renv layers) ----
 COPY --chown=rstudio:rstudio . ${PROJECT_DIR}
 
-RUN cd ${PROJECT_DIR} && Rscript -e 'for (d in c("workflow/launchers","workflow/actions","R/tunaatlas_scripts/generation")) for (f in list.files(d, pattern="[.]R$", recursive=TRUE, full.names=TRUE)) parse(f)'
+RUN cd ${PROJECT_DIR} && Rscript -e 'for (d in c("workflow/launchers","workflow/actions","workflow/helpers","workflow/checks")) for (f in list.files(d, pattern="[.]R$", recursive=TRUE, full.names=TRUE)) parse(f)'
 
 # --- Provenance -------------------------------------------------------------------
 RUN set -a && . ${PROJECT_DIR}/config/fdi_versions.conf && set +a \
