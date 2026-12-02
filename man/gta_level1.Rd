@@ -35,8 +35,8 @@ whose cells are classified from their CWP code.}
 \item{unit_conversion_convert}{Convert the units (IOTC and IRD factors).}
 
 \item{unit_conversion_iotc_file}{CSV of the IOTC conversion factors (by
-month, gear, species and area); the factors of its last year are used for
-the later years of the data (gta_extend_conversion_factors()).}
+month, gear, species and area). IOTC catch in number of fish without a
+factor for its month is converted with the minimal factor of its species.}
 
 \item{unit_conversion_ird_file}{CSV of the IRD conversion factors.}
 
